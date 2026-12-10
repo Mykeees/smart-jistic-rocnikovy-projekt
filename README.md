@@ -1,4 +1,4 @@
-# smart-jistic-rocnikovy-projekt
+# Smart-jistic-rocnikovy-projekt S3E
 # Zapojení smart jističe do rozvaděče
 
 **Autor:** Mikuláš Didkovský, S3E   
