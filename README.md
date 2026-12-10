@@ -54,4 +54,5 @@ Nakonec jsme zvolili **IMMAX NEO Smart 1–63 A s Wi-Fi** hlavně z těchto dův
 
 ## 4. Citace a použité zdroje
 * **Produktová stránka jističe:** IMMAX NEO Smart 1–63 A Wi-Fi – [odkaz na Alza.cz](https://www.alza.cz/immax-neo-smart-elektronicky-jistic-jednofazovy-1-63-a-mereni-spotreby-wifi-d12306242.htm)
-* **Manuál k zapojení:** Příbalový leták / návod k obsluze IMMAX NEO Smart 
+* **Manuál k zapojení:** Příbalový leták / návod k obsluze IMMAX NEO Smart
+* **Pomocné nástroje (AI):** Google Gemini PRO – využito pro pomoc se strukturou dokumentace, formátováním v Markdownu a vygenerováním kódu pro interaktivní HTML simulaci
