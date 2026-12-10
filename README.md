@@ -1,0 +1,1 @@
+# smart-jistic-rocnikovy-projekt
