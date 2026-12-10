@@ -2,7 +2,7 @@
 # Zapojení smart jističe do rozvaděče
 
 **Autor:** Mikuláš Didkovský, S3E   
-**Poděkování a dohled:** Na projektu pracuji společně s taťkou, který mi pomáhá s výběrem komponent a dohlíží na bezpečnost při práci s elektřinou.
+**Poděkování a dohled:** Na projektu pracuji společně s taťkou, který mi pomáhá s výběrem komponent a dohlíží na bezpečnost při práci s elektřinou (je to dlouholetý elektrikář).
 
 ---
 
