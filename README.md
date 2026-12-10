@@ -1,1 +1,53 @@
 # smart-jistic-rocnikovy-projekt
+# Zapojení smart jističe do rozvaděče
+
+**Autor:** Mikuláš Didkovský, S3E   
+**Poděkování a dohled:** Na projektu pracuji společně s taťkou, který mi pomáhá s výběrem komponent a dohlíží na bezpečnost při práci s elektřinou.
+
+---
+
+## 1. Cíl projektu
+Cílem našeho ročníkového projektu je zapojit chytrý jednofázový jistič na DIN lištu do rozvaděče, zprovoznit ho v mobilní aplikaci a otestovat jeho funkce v praxi. Chceme docílit toho, abychom mohli na dálku vypínat a zapínat okruh, sledovat aktuální spotřebu elektřiny a vyzkoušet si, jak reaguje nastavení proudové ochrany.
+
+---
+
+## 2. Současný stav projektu
+Zatím jsme ve fázi přípravy a výběru materiálu. Máme už vybraný a koupený hlavní prvek a to smart jistič, zjišťovali jsme si, jak ho bezpečně zapojit. Samotnou montáž do rozvaděče a testování budeme dělat ve 2. pololetí.
+
+<img width="1529" height="1128" alt="SMART-jistic" src="https://github.com/user-attachments/assets/16407021-d94e-42db-ac2e-0fb744bca751" />
+
+### Výběr smart jističe
+Než jsme jistič koupili, porovnali jsme tři různé možnosti, které se dají dát na DIN lištu:
+
+| Parametr | **IMMAX NEO Smart (Wi-Fi)** *(Vybráno)* | **IMMAX NEO Smart (Zigbee)** | **Shelly Pro 1PM** |
+| :--- | :--- | :--- | :--- |
+| **Cena** | cca 500 Kč | cca 600 Kč | cca 1 300 Kč |
+| **Připojení** | Wi-Fi | Zigbee | Wi-Fi / kabel (LAN) |
+| **Potřebuje další krabičku (Hub)?** | **Ne** | Ano (musí se dokoupit) | Ne |
+| **Max. proud** | 1–63 A | 1–63 A | 16 A |
+| **Měření spotřeby** | Ano | Ano | Ano |
+| **Místo v rozvaděči** | 1 modul | 1 modul | 1 modul |
+
+### Proč jsme vybrali IMMAX NEO Smart (Wi-Fi)
+Nakonec jsme zvolili **IMMAX NEO Smart 1–63 A s Wi-Fi** hlavně z těchto důvodů:
+* **Cena a jednoduchost:** Stojí kolem pěti stovek a připojí se rovnou na domácí Wi-Fi. U verze se Zigbee bychom museli kupovat ještě další krabičku navíc, což by to zbytečně prodražilo.
+* **Měření spotřeby a aplikace:** Umí měřit aktuální spotřebu a dá se ovládat přes mobil v aplikaci.
+* **Nastavení proudu:** V aplikaci si můžeme nastavit, při jakém proudu má jistič vypnout od 1 A do 63 A. To se nám bude hodit na zkoušení, protože můžeme nastavit třeba jen pár ampér a bezpečně otestovat, jestli to fakt vypne.
+
+**Poznámka k bezpečnosti:** Z toho, co jsme si zjišťovali, tenhle chytrý jistič slouží spíš jako chytrý vypínač s ochranou a nenahrazuje klasický jistič v rozvaděči. Proto ho při zapojování dáme až za normální jistič (např. B16A).
+
+---
+
+## 3. Plán na 2. pololetí
+* Nakreslit finální schéma zapojení.
+* Připravit zbytek materiálu (vodiče, předřazený jistič, DIN lišta / rozvaděč).
+* Fyzicky vše zapojit a pod dohledem vyzkoušet.
+* Spárovat jistič s Wi-Fi a aplikací v mobilu.
+* Otestovat měření spotřeby a vypnutí při přetížení.
+* Zdokumentovat případné problémy a natočit finální video, jak vše funguje.
+
+---
+
+## 4. Citace a použité zdroje
+* **Produktová stránka jističe:** IMMAX NEO Smart 1–63 A Wi-Fi – [odkaz na Alza.cz](https://www.alza.cz/immax-neo-smart-elektronicky-jistic-jednofazovy-1-63-a-mereni-spotreby-wifi-d12306242.htm)
+* **Manuál k zapojení:** Příbalový leták / návod k obsluze IMMAX NEO Smart 
