@@ -55,6 +55,12 @@ Nakonec jsme zvolili **IMMAX NEO Smart 1–63 A s Wi-Fi** hlavně z těchto dův
 ## 4. Citace a použité zdroje
 **Hlavní komponenta (smart jistič) a technická dokumentace:**
 * **Produktová stránka výrobce:** IMMAX. *[Immax NEO Smart elektronický jistič jednofázový 1-63A, měření spotřeby, WiFi (kat. č. 07574L)](https://www.immax.cz/immax-neo-smart-elektronicky-jistic-jednofazovy-1-63a-mereni-spotreby-wifi-p21468/)* [online]. Vřesina: IMMAX CZ s.r.o. [cit. 2026-12-11].
-* **Katalogový list a parametry (e-shop):** ALZA.CZ. *[IMMAX NEO Smart elektronický jistič jednofázový 1-63 A, měření spotřeby, WiFi](https://www.alza.cz/immax-neo-smart-elektronicky-jistic-jednofazovy-1-63-a-mereni-spotreby-wifi-d12306242.htm)* [online]. Praha: Alza.cz a.s. [cit. 2026-12-11].
-* **Návod k obsluze a schémata zapojení:** IMMAX. *[Uživatelský manuál – Immax NEO Smart elektronický jistič jednofázový 1-63A (07574L)](https://www.datart.cz/navod/modul-immax-neo-smart-elektronicky-jistic-jednofazovy-1-63a-mereni-spotreby-wi-fi-tuya-07574l.html)* [online]. Dostupné přes portál Datart.cz (případně tištěný příbalový leták výrobce).
-* **Pomocné nástroje (AI):** Google Gemini PRO – využito pro pomoc se strukturou dokumentace, formátováním v Markdownu a vygenerováním kódu pro interaktivní HTML simulaci
+* **Katalogový list a parametry (e-shop):** ALZA.CZ. *[IMMAX NEO Smart elektronický jistič jednofázový 1-63 A, měření spotřeby, WiFi](https://www.alza.cz/immax-neo-smart-elektronicky-jistic-jednofazovy-1-63-a-mereni-spotreby-wifi-d12306242.htm)* [online]. Praha: Alza.cz a.s. [cit. 2026-12-11].  
+  
+**Ostatní porovnávané komponenty (z tabulky výběru):**
+* **Zigbee varianta:** ALZA.CZ. *[IMMAX NEO Smart elektronický jistič jednofázový 1-63 A, měření spotřeby, Zigbee 3.0 (kat. č. 07573L)](https://www.alza.cz/immax-neo-smart-elektronicky-jistic-jednofazovy-1-63-a-mereni-spotreby-zigbee-3-0-d12306244.htm)* [online].
+* **Alternativa Shelly:** SHELLY EUROPE. *[Shelly Pro 1PM – produktová dokumentace](https://www.shelly.com/)* [online].
+
+**Ostatní zdroje a nástroje:**
+* **Odborná konzultace a dohled:** Praktické rady z elektrotechnické praxe, kontrola bezpečnosti zapojení a výběr jištění – konzultováno s odborníkem v oboru elektro (taťka).
+* **Pomocné softwarové nástroje (AI):** Google Gemini – využito pro pomoc se strukturou dokumentace, formátováním textu v Markdownu a vygenerováním kódu pro interaktivní HTML simulaci.
