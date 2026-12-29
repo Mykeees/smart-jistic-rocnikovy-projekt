@@ -17,7 +17,7 @@ Zatím jsme ve fázi přípravy a výběru materiálu. Máme už vybraný a koup
 <img width="1529" height="1128" alt="SMART-jistic" src="https://github.com/user-attachments/assets/16407021-d94e-42db-ac2e-0fb744bca751" />
 
 > [!TIP]
-> **Interaktivní simulace zapojení:** [**Klikni zde pro spuštění ukázky obvodu a aplikace**](https://mykeees.github.io/smart-jistic-rocnikovy-projekt/simulace_zapojen_immax_neo_smart_jisti_e.html)  
+> **Interaktivní simulace zapojení:** [**Klikni zde pro spuštění ukázky obvodu a aplikace**](https://mykeees.github.io/smart-jistic-rocnikovy-projekt/simulace.html)  
 > Zde si můžete v praxi vyzkoušet funkci smart jističe, ovládání přes mobilní aplikaci i reakci na přetížení.
 
 ### Výběr smart jističe
