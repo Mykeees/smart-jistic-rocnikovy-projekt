@@ -900,17 +900,151 @@
 
     .theory-card li { margin-bottom: 5px; }
 
+    /* Interaktivní vzorce s hover vysvětlivkou pod nimi */
     .formula {
       margin-top: 12px;
-      padding: 9px 12px;
-      border-radius: 10px;
+      padding: 10px 10px;
+      border-radius: 11px;
       background: var(--bg-panel);
       border: 1px dashed var(--border-strong);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 8px;
+      line-height: 1.6;
+    }
+
+    .f-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .f-sep {
+      color: var(--border-strong);
+      user-select: none;
+    }
+
+    .f-var {
+      appearance: none;
+      border: 1.5px solid var(--accent-border);
+      background: var(--accent-soft);
       color: var(--accent);
-      text-align: center;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      line-height: 1.35;
+      transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .f-var:hover,
+    .f-var:focus-visible,
+    .f-var.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+      outline: none;
+    }
+
+    .f-unit {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .formula-info-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      min-height: 86px;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .formula-info-box.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+    }
+
+    .formula-info-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-switch);
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.05rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .formula-info-box.active .formula-info-badge {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .formula-info-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .formula-info-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .formula-info-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .formula-info-unit {
+      display: none;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    .formula-info-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .formula-info-example {
+      display: none;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.35;
     }
   </style>
 </head>
@@ -1155,7 +1289,7 @@
       <div class="phone-frame">
         <div class="phone-screen">
           <div class="phone-statusbar">
-            <span id="clockVal">17:20</span>
+            <span id="clockVal">17:39</span>
             <div class="phone-island"></div>
             <span>5G • Wi-Fi</span>
           </div>
@@ -1394,7 +1528,48 @@
             <li><strong>N (modrý):</strong> Nulový (střední) vodič, který uzavírá pracovní obvod.</li>
             <li><strong>PE (žluto-zelený):</strong> Ochranný vodič připojený na kostru spotřebiče kvůli bezpečnosti před úrazem proudem.</li>
           </ul>
-          <div class="formula">P = U · I &nbsp;|&nbsp; I = P / 230 V &nbsp;|&nbsp; E = P · t [kWh]</div>
+
+          <!-- Interaktivní vzorce: najetí na písmenko zobrazí vysvětlivku pod nimi -->
+          <div class="formula" id="formulaBox" aria-label="Interaktivní elektrické vzorce">
+            <span class="f-group">
+              <button type="button" class="f-var" data-var="P" aria-label="Vysvětlit veličinu P">P</button>
+              <span>=</span>
+              <button type="button" class="f-var" data-var="U" aria-label="Vysvětlit veličinu U">U</button>
+              <span>·</span>
+              <button type="button" class="f-var" data-var="I" aria-label="Vysvětlit veličinu I">I</button>
+            </span>
+            <span class="f-sep">|</span>
+            <span class="f-group">
+              <button type="button" class="f-var" data-var="I" aria-label="Vysvětlit veličinu I">I</button>
+              <span>=</span>
+              <button type="button" class="f-var" data-var="P" aria-label="Vysvětlit veličinu P">P</button>
+              <span>/</span>
+              <button type="button" class="f-var" data-var="U" aria-label="Vysvětlit síťové napětí 230 V">230 V</button>
+            </span>
+            <span class="f-sep">|</span>
+            <span class="f-group">
+              <button type="button" class="f-var" data-var="E" aria-label="Vysvětlit veličinu E">E</button>
+              <span>=</span>
+              <button type="button" class="f-var" data-var="P" aria-label="Vysvětlit veličinu P">P</button>
+              <span>·</span>
+              <button type="button" class="f-var" data-var="t" aria-label="Vysvětlit veličinu t">t</button>
+              <span class="f-unit">[kWh]</span>
+            </span>
+          </div>
+
+          <div class="formula-info-box" id="formulaInfoBox" role="status" aria-live="polite">
+            <div class="formula-info-badge" id="formulaInfoBadge">?</div>
+            <div class="formula-info-body">
+              <div class="formula-info-head">
+                <span class="formula-info-title" id="formulaInfoTitle">Najeď na písmenko ve vzorci</span>
+                <span class="formula-info-unit" id="formulaInfoUnit"></span>
+              </div>
+              <div class="formula-info-desc" id="formulaInfoDesc">
+                Ukáže se jeho význam, jednotka a krátký příklad (kliknutím si popisek připneš).
+              </div>
+              <div class="formula-info-example" id="formulaInfoExample"></div>
+            </div>
+          </div>
         </article>
       </div>
     </div>
@@ -1507,6 +1682,104 @@
       limitVal: document.getElementById('limitVal'),
       limitSlider: document.getElementById('limitSlider')
     };
+
+    /* =========================================================================
+       INTERAKTIVNÍ VYSVĚTLIVKY KE VZORCŮM (HOVER / KLIK / KLÁVESNICE)
+       ========================================================================= */
+    const FORMULA_VARS = {
+      P: {
+        badge: 'P',
+        title: 'Příkon spotřebiče',
+        unit: 'W nebo kW',
+        desc: 'Určuje, kolik elektrické energie spotřebič právě odebírá ze sítě.',
+        example: 'V simulátoru: LED 15 W, PC 460 W, konvice 2000 W (2 kW).'
+      },
+      U: {
+        badge: 'U',
+        title: 'Síťové napětí',
+        unit: 'V (volty)',
+        desc: 'Elektrické napětí v rozvodné síti. V české zásuvce je střídavé napětí 230 V / 50 Hz.',
+        example: 'Zůstává 230 V, dokud je předřazený jistič B16A zapnutý.'
+      },
+      I: {
+        badge: 'I',
+        title: 'Elektrický proud',
+        unit: 'A (ampéry)',
+        desc: 'Proud protékající vodičem do spotřebiče. Právě tuto hodnotu hlídá jistič i nastavený limit.',
+        example: 'Příklad: konvice 2000 W / 230 V ≈ 8,7 A (pro odporovou zátěž).'
+      },
+      E: {
+        badge: 'E',
+        title: 'Spotřebovaná energie',
+        unit: 'kWh',
+        desc: 'Celková spotřeba elektřiny (v učebnicích také práce W), kterou doma měří elektroměr.',
+        example: 'Příklad: konvice 2 kW běžící 1 hodinu spotřebuje 2 kWh.'
+      },
+      t: {
+        badge: 't',
+        title: 'Doba provozu',
+        unit: 'h (hodiny)',
+        desc: 'Čas, po který spotřebič běží. Pro výpočet E v kWh dosazuj P v kW a čas t v hodinách.',
+        example: 'Příklad: 30 minut provozu = 0,5 h.'
+      }
+    };
+
+    const formulaBox = document.getElementById('formulaBox');
+    const formulaBtns = document.querySelectorAll('.f-var');
+    const formulaInfoBox = document.getElementById('formulaInfoBox');
+    const formulaInfoBadge = document.getElementById('formulaInfoBadge');
+    const formulaInfoTitle = document.getElementById('formulaInfoTitle');
+    const formulaInfoUnit = document.getElementById('formulaInfoUnit');
+    const formulaInfoDesc = document.getElementById('formulaInfoDesc');
+    const formulaInfoExample = document.getElementById('formulaInfoExample');
+
+    let pinnedFormulaVar = null;
+
+    function showFormulaVar(key) {
+      const info = FORMULA_VARS[key];
+      formulaBtns.forEach(btn => {
+        btn.classList.toggle('is-active', Boolean(info && btn.dataset.var === key));
+      });
+
+      if (!info) {
+        formulaInfoBox.classList.remove('active');
+        formulaInfoBadge.textContent = '?';
+        formulaInfoTitle.textContent = 'Najeď na písmenko ve vzorci';
+        formulaInfoUnit.style.display = 'none';
+        formulaInfoUnit.textContent = '';
+        formulaInfoDesc.textContent = 'Ukáže se jeho význam, jednotka a krátký příklad (kliknutím si popisek připneš).';
+        formulaInfoExample.style.display = 'none';
+        formulaInfoExample.textContent = '';
+        return;
+      }
+
+      formulaInfoBox.classList.add('active');
+      formulaInfoBadge.textContent = info.badge;
+      formulaInfoTitle.textContent = info.title;
+      formulaInfoUnit.style.display = 'inline-block';
+      formulaInfoUnit.textContent = info.unit;
+      formulaInfoDesc.textContent = info.desc;
+      formulaInfoExample.style.display = 'block';
+      formulaInfoExample.textContent = info.example;
+    }
+
+    formulaBtns.forEach(btn => {
+      const key = btn.dataset.var;
+      btn.addEventListener('mouseenter', () => showFormulaVar(key));
+      btn.addEventListener('focus', () => showFormulaVar(key));
+      btn.addEventListener('mouseleave', () => showFormulaVar(pinnedFormulaVar));
+      btn.addEventListener('blur', () => showFormulaVar(pinnedFormulaVar));
+      btn.addEventListener('click', () => {
+        pinnedFormulaVar = pinnedFormulaVar === key ? null : key;
+        showFormulaVar(pinnedFormulaVar);
+      });
+    });
+
+    if (formulaBox) {
+      formulaBox.addEventListener('mouseleave', () => showFormulaVar(pinnedFormulaVar));
+    }
+
+    showFormulaVar(null);
 
     /* =========================================================================
        PŘEPÍNÁNÍ SVĚTLÝ / TMAVÝ REŽIM
@@ -1903,7 +2176,7 @@
         ? `BĚŽÍ • ${load.power.toLocaleString('cs-CZ')} W`
         : state.b16On ? 'VYPNUTO' : 'BEZ NAPĚTÍ';
 
-      // Hlavní badge (přizpůsobený světlému i tmavému režimu)
+      // Hlavní badge
       if (!state.b16On) {
         els.circuitBadge.textContent = state.b16Tripped ? 'B16A vybaven zkratem (TRIP)' : 'Předřazený B16A vypnut';
         els.circuitBadge.style.cssText = 'background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-border);';
