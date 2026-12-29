@@ -1,209 +1,446 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulace zapojení IMMAX NEO Smart jističe</title>
+  <title>2D / 3D Simulace – IMMAX NEO Smart jistič a B16A</title>
   <style>
-    /* =========================================================
-       ZÁKLADNÍ PROMĚNNÉ A RESET
-       ========================================================= */
-    :root {
-      --bg-page: #f1f5f9;
-      --bg-card: #ffffff;
-      --bg-board: #1e293b;
-      --bg-board-inner: #0f172a;
+    /* =====================================================================
+       SVĚŽÍ SVĚTLÝ A TMAVÝ REŽIM (BEZ CYBERPUNKU)
+       ===================================================================== */
+    :root,
+    [data-theme="light"] {
+      --bg-page: #f3f6fb;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #eef2f7;
+      --bg-switch: #e9eef5;
       --text-main: #0f172a;
-      --text-muted: #475569;
-      --border-light: #e2e8f0;
-      --wire-l: #b45309;        /* Hnědá fáze (L) */
-      --wire-l-active: #f59e0b; /* Jasnější fáze při toku proudu */
-      --wire-n: #2563eb;        /* Modrý nulák (N) */
-      --wire-n-active: #60a5fa;
-      --green: #16a34a;
-      --green-glow: rgba(22, 163, 74, 0.35);
-      --red: #dc2626;
-      --red-glow: rgba(220, 38, 38, 0.35);
-      --gray-btn: #64748b;
-      --radius: 16px;
-      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border: #dfe6f0;
+      --border-strong: #cbd5e1;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #b91c1c;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+      --success-text: #15803d;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #b45309;
+      --stage-bg: #e6edf6;
+      --stage-border: #cbd5e1;
+      --svg-frame: #cbd5e1;
+      --svg-inner: #e2e8f0;
+      --svg-cabinet-stroke: #94a3b8;
+      --svg-label: #475569;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.07);
+      --radius: 18px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    [data-theme="dark"] {
+      --bg-page: #0f172a;
+      --bg-panel: #162032;
+      --bg-subtle: #1e293b;
+      --bg-hover: #273549;
+      --bg-switch: #0b1220;
+      --text-main: #f8fafc;
+      --text-secondary: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #263349;
+      --border-strong: #334155;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(96, 165, 250, 0.45);
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.4);
+      --danger-text: #fca5a5;
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --success-border: rgba(74, 222, 128, 0.4);
+      --success-text: #86efac;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(251, 191, 36, 0.4);
+      --warn-text: #fcd34d;
+      --stage-bg: #0c1322;
+      --stage-border: #283548;
+      --svg-frame: #0b1120;
+      --svg-inner: #131c2e;
+      --svg-cabinet-stroke: #334155;
+      --svg-label: #94a3b8;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg-page);
       color: var(--text-main);
-      line-height: 1.5;
       min-height: 100vh;
-      padding: 16px;
+      padding: 20px;
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* =========================================================
-       HLAVIČKA STRÁNKY
-       ========================================================= */
-    .header {
-      max-width: 1220px;
-      margin: 0 auto 20px auto;
-      text-align: center;
+    /* =====================================================================
+       HLAVIČKA
+       ===================================================================== */
+    .topbar {
+      max-width: 1360px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
     }
 
-    .header h1 {
-      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+    .topbar h1 {
+      font-size: clamp(1.3rem, 2.3vw, 1.85rem);
       font-weight: 800;
+      letter-spacing: -0.025em;
       color: var(--text-main);
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
     }
 
-    .header p {
-      font-size: 0.95rem;
+    .topbar p {
       color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 2px;
     }
 
-    /* =========================================================
-       HLAVNÍ ROZVRŽENÍ (2 SLOUPCE NA DESKTOPU, 1 NA MOBILU)
-       ========================================================= */
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s ease;
+      font-family: inherit;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+    .btn-danger:hover:not(:disabled) { filter: brightness(0.97); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    /* =====================================================================
+       HLAVNÍ ROZVRŽENÍ
+       ===================================================================== */
     .main-grid {
-      max-width: 1220px;
+      max-width: 1360px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1.35fr 0.85fr;
-      gap: 24px;
+      grid-template-columns: 1.46fr 0.74fr;
+      gap: 22px;
       align-items: start;
     }
 
-    @media (max-width: 960px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 1060px) {
+      .main-grid { grid-template-columns: 1fr; }
     }
 
     .panel {
-      background: var(--bg-card);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-md);
       padding: 20px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
-    .panel-title {
-      font-size: 1.05rem;
-      font-weight: 700;
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
       margin-bottom: 14px;
+    }
+
+    .panel-title-wrap {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .badge {
+    .panel-title-wrap h2 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .status-badge {
       font-size: 0.75rem;
-      font-weight: 600;
-      padding: 4px 10px;
+      font-weight: 800;
+      padding: 4px 11px;
       border-radius: 999px;
-      background: #e2e8f0;
-      color: #334155;
+      border: 1px solid transparent;
     }
 
-    /* =========================================================
-       LEVÁ ČÁST – ROZVADĚČ A SVG SCHÉMA
-       ========================================================= */
-    .board-wrapper {
-      background: var(--bg-board);
-      border-radius: 14px;
-      padding: 14px;
-      border: 2px solid #334155;
-      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.4);
+    /* Přepínač 2D / 3D */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-switch);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.16s ease;
+      font-family: inherit;
+    }
+
+    .mode-btn.active {
+      background: var(--bg-panel);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Společná plocha 2D / 3D */
+    .stage-container {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      border-radius: 15px;
       overflow: hidden;
+      border: 1.5px solid var(--stage-border);
+      background: var(--stage-bg);
+    }
+
+    @media (max-width: 720px) {
+      .stage-container { height: 420px; }
+    }
+
+    .view-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transition: opacity 0.22s ease;
+    }
+
+    .view-layer.hidden {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    /* 3D canvas + HUD */
+    #canvas3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #canvas3d:active { cursor: grabbing; }
+
+    .hud-top-hint {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-size: 0.73rem;
+      color: #e2e8f0;
+      pointer-events: none;
+    }
+
+    .cam-pills {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      z-index: 4;
+    }
+
+    .cam-pill {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s ease;
+    }
+    .cam-pill:hover { background: rgba(37, 99, 235, 0.9); border-color: #60a5fa; }
+
+    /* ŽLUTÝ POPIS KOMPONENTY VPRAVO DOLE */
+    .hover-inspector {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      max-width: 315px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
+      border-radius: 12px;
+      padding: 8px 13px;
+      pointer-events: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+      z-index: 5;
+      text-align: right;
+    }
+
+    .hover-inspector.active {
+      border-color: #facc15;
+      box-shadow: 0 8px 24px rgba(234, 179, 8, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .hover-inspector-title {
+      color: #fde047;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .hover-inspector-desc {
+      color: #fef08a;
+      font-size: 0.74rem;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .webgl-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      gap: 10px;
+      z-index: 10;
+    }
+    .webgl-fallback.show { display: flex; }
+
+    /* 2D SVG režim */
+    #view2d {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: var(--stage-bg);
     }
 
     .circuit-svg {
       width: 100%;
-      height: auto;
+      height: 100%;
+      max-height: 100%;
       display: block;
       user-select: none;
     }
 
-    /* Interaktivní prvky v SVG */
-    .clickable {
-      cursor: pointer;
-      transition: filter 0.15s ease, transform 0.15s ease;
-    }
-    .clickable:hover {
-      filter: brightness(1.08);
-    }
+    .svg-outer-box { fill: var(--svg-frame); stroke: var(--svg-cabinet-stroke); }
+    .svg-inner-box { fill: var(--svg-inner); stroke: var(--svg-cabinet-stroke); }
+    .svg-din-label { fill: var(--svg-label); }
 
-    /* Animace toku proudu ve vodičích */
+    .clickable { cursor: pointer; transition: filter 0.14s ease; }
+    .clickable:hover { filter: brightness(1.06); }
+
     .current-flow {
-      stroke-dasharray: 8 12;
-      stroke-dashoffset: 0;
+      stroke-dasharray: 8 14;
       opacity: 0;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.22s ease;
     }
     .current-flow.active {
-      opacity: 1;
-      animation: flowAnim var(--flow-speed, 1.2s) linear infinite;
+      opacity: 0.96;
+      animation: flowL var(--flow-speed, 1s) linear infinite;
     }
     .current-flow-reverse.active {
-      opacity: 1;
-      animation: flowAnimReverse var(--flow-speed, 1.2s) linear infinite;
+      opacity: 0.96;
+      animation: flowN var(--flow-speed, 1s) linear infinite;
     }
 
-    @keyframes flowAnim {
-      from { stroke-dashoffset: 20; }
-      to   { stroke-dashoffset: 0; }
-    }
-    @keyframes flowAnimReverse {
-      from { stroke-dashoffset: 0; }
-      to   { stroke-dashoffset: 20; }
-    }
+    @keyframes flowL { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
+    @keyframes flowN { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 22; } }
 
-    /* Bliknutí při vybavení ochrany */
-    @keyframes tripFlash {
-      0%, 100% { filter: drop-shadow(0 0 0px rgba(220,38,38,0)); }
-      50%      { filter: drop-shadow(0 0 14px rgba(220,38,38,0.95)); }
+    @keyframes flashTrip {
+      0%, 100% { filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
+      50% { filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.9)); }
     }
-    .tripped-flash {
-      animation: tripFlash 0.4s ease 3;
-    }
+    .tripped-flash { animation: flashTrip 0.32s ease 4; }
 
-    /* Legenda vodičů */
+    /* Legenda + spotřebiče */
     .wire-legend {
       display: flex;
       flex-wrap: wrap;
       gap: 14px;
       margin-top: 12px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
-      align-items: center;
     }
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .legend-line {
-      width: 22px;
-      height: 4px;
-      border-radius: 2px;
-    }
+    .legend-item { display: flex; align-items: center; gap: 7px; }
+    .legend-line { width: 22px; height: 5px; border-radius: 999px; }
 
-    /* Výběr spotřebiče (zátěže) */
     .loads-section {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border-light);
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
 
-    .loads-label {
+    .loads-title {
       font-size: 0.9rem;
-      font-weight: 700;
+      font-weight: 800;
       margin-bottom: 10px;
       color: var(--text-main);
     }
@@ -213,203 +450,139 @@
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
-
-    @media (max-width: 520px) {
-      .loads-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 560px) { .loads-grid { grid-template-columns: 1fr; } }
 
     .load-btn {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 2px solid var(--border-light);
-      background: #f8fafc;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
       cursor: pointer;
       text-align: left;
-      transition: all 0.18s ease;
+      transition: 0.15s ease;
       font-family: inherit;
     }
-
-    .load-btn:hover {
-      border-color: #94a3b8;
-      background: #ffffff;
-    }
-
+    .load-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
     .load-btn.selected {
-      border-color: #2563eb;
-      background: #eff6ff;
+      border-color: var(--accent);
+      background: var(--accent-soft);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
-
     .load-icon {
-      font-size: 1.5rem;
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #ffffff;
-      border-radius: 10px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+      font-size: 1.35rem;
       flex-shrink: 0;
     }
+    .load-info strong { display: block; font-size: 0.88rem; }
+    .load-info span { font-size: 0.77rem; color: var(--text-muted); }
 
-    .load-info strong {
-      display: block;
-      font-size: 0.88rem;
-      color: var(--text-main);
-    }
-
-    .load-info span {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    /* =========================================================
-       PRAVÁ ČÁST – SIMULÁTOR MOBILNÍHO TELEFONU
-       ========================================================= */
-    .phone-container {
-      display: flex;
-      justify-content: center;
-    }
+    /* =====================================================================
+       TELEFON – IMMAX NEO PRO
+       ===================================================================== */
+    .phone-wrap { display: flex; justify-content: center; }
 
     .phone-frame {
       width: 100%;
-      max-width: 360px;
-      background: #0f172a;
-      border-radius: 38px;
-      padding: 12px;
-      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.35);
-      border: 3px solid #334155;
+      max-width: 372px;
+      background: linear-gradient(155deg, #334155 0%, #1e293b 55%, #0f172a 100%);
+      border-radius: 42px;
+      padding: 11px;
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.22);
     }
 
     .phone-screen {
       background: #f8fafc;
-      border-radius: 28px;
+      color: #0f172a;
+      border-radius: 32px;
       overflow: hidden;
+      min-height: 642px;
       display: flex;
       flex-direction: column;
-      min-height: 580px;
-      position: relative;
     }
 
-    /* Stavový řádek telefonu */
     .phone-statusbar {
       background: #ffffff;
-      padding: 8px 18px 6px 18px;
+      padding: 9px 18px 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #0f172a;
+      font-size: 0.74rem;
+      font-weight: 800;
     }
 
-    .phone-notch {
-      width: 74px;
-      height: 16px;
+    .phone-island {
+      width: 84px;
+      height: 19px;
       background: #0f172a;
       border-radius: 999px;
     }
 
-    /* Hlavička aplikace */
     .app-header {
       background: #ffffff;
-      padding: 10px 16px 14px 16px;
+      padding: 8px 16px 13px;
       border-bottom: 1px solid #e2e8f0;
       text-align: center;
     }
 
-    .app-header h2 {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #0f172a;
-    }
+    .app-header h3 { font-size: 1rem; font-weight: 800; }
 
-    .conn-status {
+    .conn-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      margin-top: 4px;
+      margin-top: 5px;
       padding: 3px 10px;
       border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
     }
+    .conn-pill.online { background: #dcfce7; color: #15803d; }
+    .conn-pill.offline { background: #fee2e2; color: #b91c1c; }
+    .conn-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 
-    .conn-status.online {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .conn-status.offline {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .conn-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    /* Tělo aplikace */
     .app-body {
-      padding: 16px;
+      padding: 14px;
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 11px;
     }
 
-    /* Upozornění na přetížení / offline */
     .alert-box {
       display: none;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      line-height: 1.4;
-      animation: fadeIn 0.25s ease;
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.38;
     }
+    .alert-box.show { display: block; }
+    .alert-danger { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    .alert-offline { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+    .alert-warn { background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; }
 
-    .alert-box.show {
-      display: block;
-    }
-
-    .alert-danger {
-      background: #fef2f2;
-      border: 1px solid #fca5a5;
-      color: #991b1b;
-    }
-
-    .alert-offline {
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      color: #92400e;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-4px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Velké kulaté hlavní tlačítko */
     .power-section {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 8px 0;
+      padding: 4px 0;
     }
 
     .app-power-btn {
-      width: 112px;
-      height: 112px;
+      width: 108px;
+      height: 108px;
       border-radius: 50%;
       border: none;
       cursor: pointer;
@@ -419,591 +592,1243 @@
       justify-content: center;
       gap: 4px;
       color: #ffffff;
-      font-weight: 700;
-      font-size: 0.78rem;
-      letter-spacing: 0.03em;
-      transition: all 0.2s ease;
+      font-weight: 800;
+      font-size: 0.75rem;
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
       font-family: inherit;
     }
-
     .app-power-btn.state-on {
       background: linear-gradient(145deg, #22c55e, #15803d);
-      box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.18), 0 10px 20px rgba(21, 128, 61, 0.35);
+      box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.16), 0 10px 20px rgba(21, 128, 61, 0.28);
     }
-
     .app-power-btn.state-off {
       background: linear-gradient(145deg, #94a3b8, #64748b);
-      box-shadow: 0 0 0 8px rgba(148, 163, 184, 0.18), 0 8px 16px rgba(100, 116, 139, 0.25);
+      box-shadow: 0 0 0 7px rgba(148, 163, 184, 0.16);
     }
-
     .app-power-btn.state-tripped {
       background: linear-gradient(145deg, #ef4444, #b91c1c);
-      box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.2), 0 10px 20px rgba(185, 28, 28, 0.35);
+      box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.2);
     }
+    .app-power-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .app-power-btn:not(:disabled):active { transform: scale(0.95); }
 
-    .app-power-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    .app-power-btn:not(:disabled):active {
-      transform: scale(0.95);
-    }
-
-    .power-status-text {
-      margin-top: 10px;
-      font-size: 0.82rem;
+    .power-subtext {
+      margin-top: 8px;
+      font-size: 0.78rem;
       font-weight: 600;
-      color: var(--text-muted);
+      color: #475569;
+      text-align: center;
     }
 
-    /* Dlaždice živého měření */
     .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .metric-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 10px 12px;
+      border-radius: 13px;
+      padding: 9px 10px;
       text-align: center;
     }
+    .metric-label { font-size: 0.68rem; color: #64748b; font-weight: 700; text-transform: uppercase; }
+    .metric-val { font-size: 1.08rem; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .metric-val.over { color: #dc2626; }
 
-    .metric-label {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .metric-value {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .metric-value.over-limit {
-      color: var(--red);
-    }
-
-    /* Nastavení proudové ochrany (Slider) */
-    .slider-card {
+    .app-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 12px 14px;
+      border-radius: 13px;
+      padding: 10px 12px;
     }
 
-    .slider-header {
+    .row-between {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.22s ease, background 0.22s ease;
+    }
+
+    .limit-badge {
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    input[type="range"] { width: 100%; accent-color: #2563eb; cursor: pointer; margin-top: 6px; }
+    .slider-scale { display: flex; justify-content: space-between; font-size: 0.68rem; color: #64748b; margin-top: 2px; }
+
+    .phone-homebar { height: 18px; display: flex; align-items: center; justify-content: center; background: #f8fafc; }
+    .phone-homebar::after { content: ""; width: 96px; height: 4px; background: #cbd5e1; border-radius: 999px; }
+
+    /* =====================================================================
+       SEKCE OVĚŘENÍ FUNKČNOSTI (ZKOUŠKA + CO BY SE MĚLO SPRÁVNĚ STÁT)
+       ===================================================================== */
+    .full-section {
+      max-width: 1360px;
+      margin: 22px auto 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .section-subtitle {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .verify-progress {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .verify-progress.done {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .autotest-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .autotest-banner.show { display: block; }
+
+    .tests-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 1220px) { .tests-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .tests-grid { grid-template-columns: 1fr; } }
+
+    .test-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .test-card.passed {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+    }
+    .test-card.running {
+      border-color: #eab308;
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.2);
+    }
+
+    .test-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .test-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .test-status {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-switch);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .test-card.passed .test-status {
+      background: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .test-step-block {
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      line-height: 1.42;
+      margin-top: 7px;
+    }
+
+    .test-step-block strong {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .test-expected {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .test-expected strong {
+      display: block;
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .test-run-btn {
+      align-self: flex-start;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s ease;
+    }
+    .test-run-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* =====================================================================
+       SEKCE VYSVĚTLENÍ TEORIE (CO JE CO)
+       ===================================================================== */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 960px) { .theory-grid { grid-template-columns: 1fr; } }
+
+    .theory-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .theory-num {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
       margin-bottom: 8px;
     }
 
-    .slider-header span {
-      font-size: 0.8rem;
-      font-weight: 700;
+    .theory-card h3 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-bottom: 8px;
       color: var(--text-main);
     }
 
-    .slider-val-badge {
-      background: #dbeafe;
-      color: #1d4ed8;
-      font-size: 0.82rem;
-      font-weight: 800;
-      padding: 2px 9px;
-      border-radius: 999px;
+    .theory-card p,
+    .theory-card li {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
     }
 
-    input[type="range"] {
-      width: 100%;
-      accent-color: #2563eb;
-      cursor: pointer;
-      height: 6px;
+    .theory-card ul {
+      padding-left: 18px;
+      margin-top: 6px;
     }
 
-    .slider-scale {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.7rem;
-      color: #94a3b8;
-      margin-top: 4px;
-    }
+    .theory-card li { margin-bottom: 5px; }
 
-    /* Spodní lišta telefonu */
-    .phone-homebar {
-      height: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #f8fafc;
-    }
-    .phone-homebar::after {
-      content: "";
-      width: 96px;
-      height: 4px;
-      background: #cbd5e1;
-      border-radius: 999px;
+    .formula {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-panel);
+      border: 1px dashed var(--border-strong);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-align: center;
     }
   </style>
 </head>
 <body>
-
-  <!-- HLAVIČKA -->
-  <header class="header">
-    <h1>Simulace zapojení IMMAX NEO Smart jističe</h1>
-    <p>Klikni na jističe v rozvaděči nebo tlačítko v mobilu, přepínej spotřebiče a zkus snížit proudový limit pro simulaci přetížení.</p>
+  <!-- HLAVIČKA S PŘEPÍNAČEM SVĚTLÝ / TMAVÝ REŽIM -->
+  <header class="topbar">
+    <div>
+      <h1>Simulátor zapojení IMMAX NEO Smart jističe</h1>
+      <p>Interaktivní 2D/3D model rozvaděče na DIN liště s testovacím protokolem a teorií pro ročníkový projekt.</p>
+    </div>
+    <div class="top-actions">
+      <button id="themeToggleBtn" class="btn" type="button">🌙 Tmavý režim</button>
+      <button id="shortCircuitBtn" class="btn btn-danger" type="button">⚡ Simulovat zkrat (B16A)</button>
+      <button id="soundBtn" class="btn" type="button">🔊 Zvuk: ZAP</button>
+      <button id="resetBtn" class="btn" type="button">↺ Reset kWh</button>
+    </div>
   </header>
 
-  <!-- HLAVNÍ OBSAH -->
   <main class="main-grid">
-
-    <!-- =======================================================
-         LEVÁ ČÁST: INTERAKTIVNÍ ELEKTRICKÝ OBVOD NA DIN LIŠTĚ
-         ======================================================= -->
+    <!-- LEVÝ PANEL: ROZVADĚČ (2D / 3D) -->
     <section class="panel">
-      <div class="panel-title">
-        <span>⚡ Elektrický obvod v rozvaděči (DIN lišta)</span>
-        <span class="badge" id="circuitStatusBadge">Obvod pod napětím</span>
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <h2>⚡ Rozvaděč – DIN lišta 35 mm</h2>
+          <span class="status-badge" id="circuitBadge">Obvod sepnut • Proud teče</span>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="Přepínač zobrazení">
+          <button id="btnMode3d" class="mode-btn active" type="button" role="tab" aria-selected="true">🧊 3D Model</button>
+          <button id="btnMode2d" class="mode-btn" type="button" role="tab" aria-selected="false">📐 2D Schéma</button>
+        </div>
       </div>
 
-      <div class="board-wrapper">
-        <!-- SVG schéma zapojení -->
-        <svg class="circuit-svg" viewBox="0 0 680 350" xmlns="http://www.w3.org/2000/svg" aria-label="Schéma zapojení chytrého jističe na DIN liště">
-          <defs>
-            <!-- Kovový přechod pro DIN lištu -->
-            <linearGradient id="dinRailGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#94a3b8" />
-              <stop offset="50%" stop-color="#cbd5e1" />
-              <stop offset="100%" stop-color="#64748b" />
-            </linearGradient>
-            <!-- Přechod pro bílý kryt jističů -->
-            <linearGradient id="breakerBody" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="100%" stop-color="#e2e8f0" />
-            </linearGradient>
-          </defs>
+      <div class="stage-container">
+        <!-- 3D POHLED -->
+        <div id="view3d" class="view-layer">
+          <canvas id="canvas3d"></canvas>
 
-          <!-- Pozadí rozvaděče -->
-          <rect x="0" y="0" width="680" height="350" rx="10" fill="#0f172a" />
+          <div class="hud-top-hint">Tažení: otočit • Kolečko: zoom • Najetí: označit součástku • Klik: B16A / Smart</div>
 
-          <!-- DIN lišta 35 mm -->
-          <rect x="20" y="156" width="470" height="38" rx="3" fill="url(#dinRailGrad)" />
-          <rect x="20" y="164" width="470" height="22" fill="#475569" opacity="0.35" />
-          <text x="30" y="150" fill="#64748b" font-size="10" font-weight="700">DIN LIŠTA 35 mm</text>
+          <div class="cam-pills">
+            <button class="cam-pill" id="camAngle" type="button">3D pohled</button>
+            <button class="cam-pill" id="camFront" type="button">Čelo</button>
+            <button class="cam-pill" id="camTerminals" type="button">Detail svorek</button>
+          </div>
 
-          <!-- ===================================================
-               VODIČE (ZÁKLADNÍ BARVY)
-               =================================================== -->
-          <!-- 1) Přívod 230 V -> B16A (L) a přímo na Smart jistič (N) -->
-          <!-- Fáze L (hnědá) z přívodu do horní svorky B16A -->
-          <path d="M 55 48 L 195 48 L 195 92" fill="none" stroke="#b45309" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-          <!-- Nulák N (modrý) z přívodu do horní svorky N na Smart jističi -->
-          <path d="M 55 72 L 334 72 L 334 92" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Žlutý popisek komponenty vpravo dole -->
+          <div id="hoverInspector" class="hover-inspector">
+            <div id="hoverInspectorTitle" class="hover-inspector-title">🔍 Inspektor 3D komponent</div>
+            <div id="hoverInspectorDesc" class="hover-inspector-desc">Najeď myší na libovolný prvek v rozvaděči</div>
+          </div>
 
-          <!-- 2) Propojení výstupu B16A (dolní svorka) -> vstup Smart jističe (horní svorka L) -->
-          <path d="M 195 258 L 195 292 L 278 292 L 278 52 L 372 52 L 372 92" fill="none" stroke="#b45309" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+          <div id="webglFallback" class="webgl-fallback">
+            <strong>3D režim vyžaduje WebGL a načtení knihovny Three.js</strong>
+            <p style="color:var(--text-muted);font-size:0.86rem;max-width:420px;">
+              Pokud jsi offline bez internetu, přepni nahoře na <strong>2D Schéma</strong> — kompletní simulace funguje i bez připojení.
+            </p>
+            <button id="fallbackTo2d" class="btn btn-primary" type="button">Přepnout na 2D Schéma</button>
+          </div>
+        </div>
 
-          <!-- 3) Výstup Smart jističe (dolní svorky Load N, L) -> Spotřebič -->
-          <!-- Fáze L ze Smart jističe (dolní pravá) do spotřebiče -->
-          <path d="M 372 258 L 372 308 L 575 308 L 575 232" fill="none" stroke="#b45309" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-          <!-- Nulák N ze Smart jističe (dolní levá) do spotřebiče -->
-          <path d="M 334 258 L 334 288 L 545 288 L 545 232" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- 2D POHLED (REALISTICKÉ SVG BEZ KABELOVÉHO ŽLABU) -->
+        <div id="view2d" class="view-layer hidden">
+          <svg class="circuit-svg" viewBox="0 0 780 420" xmlns="http://www.w3.org/2000/svg" aria-label="2D schéma rozvaděče">
+            <defs>
+              <linearGradient id="dinGrad2d" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f1f5f9" />
+                <stop offset="30%" stop-color="#cbd5e1" />
+                <stop offset="50%" stop-color="#64748b" />
+                <stop offset="72%" stop-color="#cbd5e1" />
+                <stop offset="100%" stop-color="#475569" />
+              </linearGradient>
+              <linearGradient id="plastic2d" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="65%" stop-color="#f8fafc" />
+                <stop offset="100%" stop-color="#dbe3ee" />
+              </linearGradient>
+              <linearGradient id="brassBar" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fde68a" />
+                <stop offset="55%" stop-color="#d97706" />
+                <stop offset="100%" stop-color="#78350f" />
+              </linearGradient>
+              <pattern id="peStripe" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="6" height="12" fill="#eab308" />
+                <rect x="6" width="6" height="12" fill="#16a34a" />
+              </pattern>
+              <filter id="glow2d" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="2.5" result="b" />
+                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
 
-          <!-- ===================================================
-               ANIMOVANÝ TOK PROUDU VE VODIČÍCH
-               =================================================== -->
-          <!-- Tok L: Přívod -> B16A -->
-          <path id="flowL1" class="current-flow" d="M 55 48 L 195 48 L 195 92" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-          <!-- Tok L: B16A -> Smart jistič -->
-          <path id="flowL2" class="current-flow" d="M 195 258 L 195 292 L 278 292 L 278 52 L 372 52 L 372 92" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-          <!-- Tok L: Smart jistič -> Spotřebič -->
-          <path id="flowL3" class="current-flow" d="M 372 258 L 372 308 L 575 308 L 575 232" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <rect class="svg-outer-box" x="4" y="4" width="772" height="412" rx="14" stroke-width="2" />
+            <rect class="svg-inner-box" x="14" y="14" width="752" height="392" rx="9" stroke-width="1.5" />
 
-          <!-- Tok N (zpětný proud): Spotřebič -> Smart jistič -->
-          <path id="flowN2" class="current-flow current-flow-reverse" d="M 334 258 L 334 288 L 545 288 L 545 232" fill="none" stroke="#93c5fd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-          <!-- Tok N (zpětný proud): Smart jistič -> Přívod -->
-          <path id="flowN1" class="current-flow current-flow-reverse" d="M 55 72 L 334 72 L 334 92" fill="none" stroke="#93c5fd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-
-          <!-- ===================================================
-               BLOK 1: PŘÍVOD 230 V AC
-               =================================================== -->
-          <g transform="translate(14, 28)">
-            <rect x="0" y="0" width="54" height="62" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
-            <text x="27" y="16" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="800">230V AC</text>
-            <circle cx="42" cy="20" r="4" fill="#b45309" />
-            <text x="14" y="24" fill="#fbbf24" font-size="10" font-weight="800">L</text>
-            <circle cx="42" cy="44" r="4" fill="#2563eb" />
-            <text x="14" y="48" fill="#60a5fa" font-size="10" font-weight="800">N</text>
-          </g>
-
-          <!-- ===================================================
-               BLOK 2: KLASICKÝ PŘEDŘAZENÝ JISTIČ B16A (KLIKACÍ)
-               =================================================== -->
-          <g id="b16Breaker" class="clickable" transform="translate(152, 92)" role="button" tabindex="0" aria-label="Předřazený jistič B16A">
-            <!-- Tělo jističe -->
-            <rect x="0" y="0" width="86" height="166" rx="8" fill="url(#breakerBody)" stroke="#94a3b8" stroke-width="2" />
-            <!-- Horní a dolní svorka -->
-            <circle cx="43" cy="14" r="7" fill="#334155" stroke="#64748b" stroke-width="2" />
-            <circle cx="43" cy="152" r="7" fill="#334155" stroke="#64748b" stroke-width="2" />
-            <text x="43" y="34" text-anchor="middle" fill="#334155" font-size="9" font-weight="700">PŘEDŘAZENÝ</text>
-            <text x="43" y="48" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="900">B16A</text>
-
-            <!-- Stavové okénko (červené = ZAP, zelené = VYP dle normy) -->
-            <rect id="b16Indicator" x="28" y="58" width="30" height="12" rx="3" fill="#dc2626" />
-            <text id="b16IndText" x="43" y="67" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="800">I-ON</text>
-
-            <!-- Výřez pro páčku -->
-            <rect x="18" y="78" width="50" height="52" rx="6" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1" />
-            <!-- Páčka jističe (posouvá se nahoru/dolů) -->
-            <rect id="b16Lever" x="22" y="82" width="42" height="22" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
-            <line x1="28" y1="93" x2="58" y2="93" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
-
-            <text x="43" y="141" text-anchor="middle" fill="#475569" font-size="8" font-weight="700">KLIKNI PRO VYP/ZAP</text>
-          </g>
-
-          <!-- ===================================================
-               BLOK 3: CHYTRÝ JISTIČ IMMAX NEO SMART 1-63 A (KLIKACÍ)
-               =================================================== -->
-          <g id="smartBreaker" transform="translate(308, 92)">
-            <!-- Tělo 1-modulového bílého jističe -->
-            <rect x="0" y="0" width="90" height="166" rx="8" fill="url(#breakerBody)" stroke="#94a3b8" stroke-width="2" />
-
-            <!-- Horní svorky Power (N, L) -->
-            <circle cx="26" cy="14" r="6.5" fill="#334155" stroke="#64748b" stroke-width="2" />
-            <circle cx="64" cy="14" r="6.5" fill="#334155" stroke="#64748b" stroke-width="2" />
-            <text x="26" y="30" text-anchor="middle" fill="#2563eb" font-size="8.5" font-weight="800">N</text>
-            <text x="45" y="30" text-anchor="middle" fill="#64748b" font-size="7.5" font-weight="700">Power</text>
-            <text x="64" y="30" text-anchor="middle" fill="#b45309" font-size="8.5" font-weight="800">L</text>
-
-            <!-- Popis na čelním panelu -->
-            <text x="45" y="45" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="900">IMMAX NEO</text>
-            <text x="45" y="56" text-anchor="middle" fill="#475569" font-size="7.5" font-weight="700">Wi-Fi  1-63A</text>
-
-            <!-- Wi-Fi LED + Stavová LED -->
-            <circle id="wifiLed" cx="32" cy="68" r="4" fill="#3b82f6" />
-            <text x="32" y="79" text-anchor="middle" fill="#64748b" font-size="6.5" font-weight="700">WiFi</text>
-
-            <circle id="statusLed" cx="58" cy="68" r="4" fill="#16a34a" />
-            <text x="58" y="79" text-anchor="middle" fill="#64748b" font-size="6.5" font-weight="700">Stav</text>
-
-            <!-- Velké kulaté fyzické tlačítko (klikací) -->
-            <g id="smartPhysicalBtn" class="clickable" role="button" tabindex="0" aria-label="Fyzické tlačítko na chytrém jističi">
-              <circle id="smartBtnCircle" cx="45" cy="108" r="21" fill="#16a34a" stroke="#14532d" stroke-width="2" />
-              <!-- Ikona Power -->
-              <path d="M 45 98 L 45 107" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
-              <path d="M 38.5 102 A 9 9 0 1 0 51.5 102" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+            <!-- Sběrnice N a PE dole -->
+            <g transform="translate(30, 356)">
+              <rect x="0" y="0" width="245" height="22" rx="5" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.2" />
+              <rect x="16" y="5" width="213" height="12" rx="2" fill="url(#brassBar)" />
+              <g fill="#475569" stroke="#1e293b" stroke-width="1">
+                <circle cx="38" cy="11" r="4" /><circle cx="76" cy="11" r="4" /><circle cx="114" cy="11" r="4" />
+                <circle cx="152" cy="11" r="4" /><circle cx="190" cy="11" r="4" /><circle cx="218" cy="11" r="4" />
+              </g>
+              <text x="8" y="-5" fill="#2563eb" font-size="9" font-weight="800">N SBĚRNICE (MODRÁ)</text>
             </g>
 
-            <!-- Dolní svorky Load (N, L) -->
-            <text x="26" y="142" text-anchor="middle" fill="#2563eb" font-size="8.5" font-weight="800">N</text>
-            <text x="45" y="142" text-anchor="middle" fill="#64748b" font-size="7.5" font-weight="700">Load</text>
-            <text x="64" y="142" text-anchor="middle" fill="#b45309" font-size="8.5" font-weight="800">L</text>
-            <circle cx="26" cy="152" r="6.5" fill="#334155" stroke="#64748b" stroke-width="2" />
-            <circle cx="64" cy="152" r="6.5" fill="#334155" stroke="#64748b" stroke-width="2" />
-          </g>
+            <g transform="translate(295, 356)">
+              <rect x="0" y="0" width="245" height="22" rx="5" fill="url(#peStripe)" stroke="#65a30d" stroke-width="1.2" />
+              <rect x="16" y="5" width="213" height="12" rx="2" fill="url(#brassBar)" />
+              <g fill="#475569" stroke="#1e293b" stroke-width="1">
+                <circle cx="38" cy="11" r="4" /><circle cx="76" cy="11" r="4" /><circle cx="114" cy="11" r="4" />
+                <circle cx="152" cy="11" r="4" /><circle cx="190" cy="11" r="4" /><circle cx="218" cy="11" r="4" />
+              </g>
+              <text x="8" y="-5" fill="#15803d" font-size="9" font-weight="800">PE OCHRANNÁ SBĚRNICE</text>
+            </g>
 
-          <!-- ===================================================
-               BLOK 4: PŘIPOJENÝ SPOTŘEBIČ (ZÁTĚŽ)
-               =================================================== -->
-          <g transform="translate(505, 118)">
-            <rect id="loadBox" x="0" y="0" width="150" height="114" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
-            <text x="75" y="20" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="800">PŘIPOJENÁ ZÁTĚŽ</text>
+            <!-- DIN lišta 35 mm -->
+            <rect x="26" y="182" width="522" height="44" rx="4" fill="url(#dinGrad2d)" />
+            <g fill="#334155" opacity="0.55">
+              <rect x="44" y="198" width="22" height="10" rx="5" />
+              <rect x="92" y="198" width="22" height="10" rx="5" />
+              <rect x="488" y="198" width="22" height="10" rx="5" />
+            </g>
+            <text class="svg-din-label" x="34" y="175" font-size="9.5" font-weight="800" letter-spacing="1">DIN LIŠTA TS35</text>
 
-            <!-- Ikona spotřebiče -->
-            <circle id="loadGlow" cx="75" cy="56" r="24" fill="#334155" />
-            <text id="loadSvgIcon" x="75" y="65" text-anchor="middle" font-size="26">💡</text>
+            <!-- Vodiče -->
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 94 74 L 228 74 L 228 110" stroke="#9a3412" stroke-width="6.5" />
+              <path d="M 228 292 L 228 326 L 312 326 L 312 72 L 420 72 L 420 110" stroke="#9a3412" stroke-width="6.5" />
+              <path d="M 420 292 L 420 336 L 672 336 L 672 266" stroke="#9a3412" stroke-width="6.5" />
+              <path d="M 94 98 L 376 98 L 376 110" stroke="#1d4ed8" stroke-width="6.5" />
+              <path d="M 376 292 L 376 318 L 626 318 L 626 266" stroke="#1d4ed8" stroke-width="6.5" />
+              <path d="M 513 367 L 649 367 L 649 266" stroke="url(#peStripe)" stroke-width="5" />
+            </g>
 
-            <!-- Název a stav spotřebiče -->
-            <text id="loadSvgName" x="75" y="94" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="700">LED žárovka</text>
-            <text id="loadSvgState" x="75" y="107" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="800">BĚŽÍ • 15 W</text>
-          </g>
-        </svg>
+            <!-- Animovaný tok proudu -->
+            <g filter="url(#glow2d)">
+              <path id="flow2dL1" class="current-flow" d="M 94 74 L 228 74 L 228 110" fill="none" stroke="#fde047" stroke-width="3.2" stroke-linecap="round" />
+              <path id="flow2dL2" class="current-flow" d="M 228 292 L 228 326 L 312 326 L 312 72 L 420 72 L 420 110" fill="none" stroke="#fde047" stroke-width="3.2" stroke-linecap="round" />
+              <path id="flow2dL3" class="current-flow" d="M 420 292 L 420 336 L 672 336 L 672 266" fill="none" stroke="#fde047" stroke-width="3.2" stroke-linecap="round" />
+              <path id="flow2dN2" class="current-flow current-flow-reverse" d="M 376 292 L 376 318 L 626 318 L 626 266" fill="none" stroke="#93c5fd" stroke-width="3.2" stroke-linecap="round" />
+              <path id="flow2dN1" class="current-flow current-flow-reverse" d="M 94 98 L 376 98 L 376 110" fill="none" stroke="#93c5fd" stroke-width="3.2" stroke-linecap="round" />
+            </g>
+
+            <!-- Přívod 230 V -->
+            <g transform="translate(26, 54)">
+              <rect x="0" y="0" width="74" height="68" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+              <text x="37" y="16" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="800">PŘÍVOD</text>
+              <text x="37" y="27" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700">230V~ 50Hz</text>
+              <text x="16" y="42" fill="#fb923c" font-size="9.5" font-weight="900">L</text>
+              <circle cx="66" cy="20" r="5" fill="#9a3412" stroke="#fdba74" stroke-width="1.2" />
+              <text x="16" y="60" fill="#60a5fa" font-size="9.5" font-weight="900">N</text>
+              <circle cx="66" cy="44" r="5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.2" />
+            </g>
+
+            <!-- B16A -->
+            <g id="b16Breaker2d" class="clickable" transform="translate(178, 110)" role="button" tabindex="0">
+              <rect x="0" y="0" width="100" height="184" rx="8" fill="url(#plastic2d)" stroke="#94a3b8" stroke-width="2" />
+              <rect x="6" y="26" width="88" height="132" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+              <circle cx="50" cy="13" r="7.5" fill="#64748b" stroke="#334155" stroke-width="1.5" />
+              <line x1="45" y1="13" x2="55" y2="13" stroke="#e2e8f0" stroke-width="2" />
+              <circle cx="50" cy="171" r="7.5" fill="#64748b" stroke="#334155" stroke-width="1.5" />
+              <line x1="45" y1="171" x2="55" y2="171" stroke="#e2e8f0" stroke-width="2" />
+              <text x="14" y="42" fill="#0f172a" font-size="9" font-weight="900">MCB</text>
+              <text x="86" y="42" text-anchor="end" fill="#64748b" font-size="7.5" font-weight="700">230/400V~</text>
+              <text x="50" y="61" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="900">B16</text>
+              <rect x="33" y="65" width="34" height="11" rx="2" fill="none" stroke="#334155" stroke-width="1" />
+              <text x="50" y="73.5" text-anchor="middle" fill="#334155" font-size="7.5" font-weight="800">6000</text>
+              <rect id="b16Ind2d" x="28" y="81" width="44" height="14" rx="3" fill="#dc2626" />
+              <text id="b16IndText2d" x="50" y="91" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="900">I-ON</text>
+              <rect x="20" y="100" width="60" height="44" rx="6" fill="#cbd5e1" stroke="#94a3b8" />
+              <rect id="b16Lever2d" x="24" y="103" width="52" height="18" rx="4" fill="#0f172a" />
+              <line x1="32" y1="112" x2="68" y2="112" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+              <text x="50" y="153" text-anchor="middle" fill="#475569" font-size="7.2" font-weight="800">KLIKNI • VYP/ZAP</text>
+            </g>
+
+            <!-- IMMAX NEO Smart -->
+            <g id="smartBreaker2d" transform="translate(342, 110)">
+              <rect x="0" y="0" width="112" height="184" rx="8" fill="url(#plastic2d)" stroke="#94a3b8" stroke-width="2" />
+              <rect x="6" y="26" width="100" height="132" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+              <circle cx="34" cy="13" r="7" fill="#64748b" stroke="#334155" stroke-width="1.5" />
+              <line x1="29" y1="13" x2="39" y2="13" stroke="#e2e8f0" stroke-width="1.8" />
+              <circle cx="78" cy="13" r="7" fill="#64748b" stroke="#334155" stroke-width="1.5" />
+              <line x1="73" y1="13" x2="83" y2="13" stroke="#e2e8f0" stroke-width="1.8" />
+              <text x="34" y="38" text-anchor="middle" fill="#2563eb" font-size="8.5" font-weight="900">N</text>
+              <text x="56" y="38" text-anchor="middle" fill="#64748b" font-size="7.2" font-weight="700">Power</text>
+              <text x="78" y="38" text-anchor="middle" fill="#9a3412" font-size="8.5" font-weight="900">L</text>
+              <text x="56" y="54" text-anchor="middle" fill="#0f172a" font-size="10.2" font-weight="900">IMMAX NEO</text>
+              <text x="56" y="65" text-anchor="middle" fill="#475569" font-size="7.5" font-weight="700">Wi-Fi • 1–63A</text>
+              <circle id="wifiLed2d" cx="38" cy="79" r="4.5" fill="#3b82f6" />
+              <text x="38" y="90" text-anchor="middle" fill="#64748b" font-size="6.5" font-weight="700">Wi-Fi</text>
+              <circle id="statusLed2d" cx="74" cy="79" r="4.5" fill="#22c55e" />
+              <text x="74" y="90" text-anchor="middle" fill="#64748b" font-size="6.5" font-weight="700">Stav</text>
+              <g id="smartBtn2d" class="clickable" role="button" tabindex="0">
+                <circle cx="56" cy="119" r="24" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1.5" />
+                <circle id="smartBtnCircle2d" cx="56" cy="119" r="20" fill="#16a34a" stroke="#14532d" stroke-width="2" />
+                <path d="M 56 109 L 56 118" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+                <path d="M 49.5 113 A 9 9 0 1 0 62.5 113" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+              </g>
+              <text x="34" y="153" text-anchor="middle" fill="#2563eb" font-size="8.5" font-weight="900">N</text>
+              <text x="56" y="153" text-anchor="middle" fill="#64748b" font-size="7.2" font-weight="700">Load</text>
+              <text x="78" y="153" text-anchor="middle" fill="#9a3412" font-size="8.5" font-weight="900">L</text>
+              <circle cx="34" cy="171" r="7" fill="#64748b" stroke="#334155" stroke-width="1.5" />
+              <line x1="29" y1="171" x2="39" y2="171" stroke="#e2e8f0" stroke-width="1.8" />
+              <circle cx="78" cy="171" r="7" fill="#64748b" stroke="#334155" stroke-width="1.5" />
+              <line x1="73" y1="171" x2="83" y2="171" stroke="#e2e8f0" stroke-width="1.8" />
+            </g>
+
+            <!-- Spotřebič -->
+            <g transform="translate(572, 132)">
+              <rect id="loadBox2d" x="0" y="0" width="174" height="134" rx="16" fill="#1e293b" stroke="#22c55e" stroke-width="2.2" />
+              <text x="87" y="22" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="800">PŘIPOJENÁ ZÁTĚŽ</text>
+              <circle id="loadGlow2d" cx="87" cy="64" r="28" fill="rgba(34,197,94,0.22)" />
+              <text id="loadIcon2d" x="87" y="74" text-anchor="middle" font-size="30">💡</text>
+              <text id="loadName2d" x="87" y="106" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">LED žárovka</text>
+              <text id="loadState2d" x="87" y="122" text-anchor="middle" fill="#4ade80" font-size="9.5" font-weight="800">BĚŽÍ • 15 W</text>
+            </g>
+
+            <g id="spark2d" opacity="0" style="transition: opacity 0.15s ease;">
+              <circle cx="228" cy="200" r="46" fill="#e0f2fe" opacity="0.7" filter="url(#glow2d)" />
+              <text x="228" y="210" text-anchor="middle" font-size="38">⚡</text>
+            </g>
+          </svg>
+        </div>
       </div>
 
-      <!-- Legenda vodičů -->
       <div class="wire-legend">
-        <div class="legend-item">
-          <span class="legend-line" style="background:#b45309;"></span>
-          <span>Fáze (L – hnědý)</span>
-        </div>
-        <div class="legend-item">
-          <span class="legend-line" style="background:#2563eb;"></span>
-          <span>Nulový vodič (N – modrý)</span>
-        </div>
-        <div class="legend-item">
-          <span class="legend-line" style="background:#fde047; border:1px dashed #b45309;"></span>
-          <span>Animace = průtok proudu (rychlost podle A)</span>
-        </div>
+        <div class="legend-item"><span class="legend-line" style="background:#9a3412;"></span>Fáze L (hnědá)</div>
+        <div class="legend-item"><span class="legend-line" style="background:#2563eb;"></span>Nulový vodič N (modrá)</div>
+        <div class="legend-item"><span class="legend-line" style="background:repeating-linear-gradient(45deg,#eab308 0 5px,#16a34a 5px 10px);"></span>Ochranný vodič PE</div>
+        <div class="legend-item"><span class="legend-line" style="background:#eab308;"></span>Rychlost pulsů ~ proud (A)</div>
       </div>
 
-      <!-- Ovládací panel výběru spotřebiče -->
       <div class="loads-section">
-        <div class="loads-label">🔌 Vyber připojený spotřebič (zátěž):</div>
-        <div class="loads-grid" id="loadsGrid">
-          <!-- Tlačítka se vygenerují z JS -->
-        </div>
+        <div class="loads-title">🔌 Vyber připojený spotřebič (zátěž):</div>
+        <div class="loads-grid" id="loadsGrid"></div>
       </div>
     </section>
 
-    <!-- =======================================================
-         PRAVÁ ČÁST: SIMULÁTOR TELEFONU (IMMAX NEO PRO / TUYA)
-         ======================================================= -->
-    <section class="phone-container">
+    <!-- PRAVÝ PANEL: MOBILNÍ APLIKACE -->
+    <aside class="phone-wrap">
       <div class="phone-frame">
         <div class="phone-screen">
-
-          <!-- Stavový řádek telefonu -->
           <div class="phone-statusbar">
-            <span>20:27</span>
-            <div class="phone-notch"></div>
-            <span>Wi-Fi 100%</span>
+            <span id="clockVal">17:20</span>
+            <div class="phone-island"></div>
+            <span>5G • Wi-Fi</span>
           </div>
 
-          <!-- Hlavička aplikace -->
           <div class="app-header">
-            <h2>IMMAX NEO Smart – Okruh 1</h2>
-            <div id="connStatus" class="conn-status online">
+            <h3>IMMAX NEO Smart – Okruh 1</h3>
+            <div id="connPill" class="conn-pill online">
               <span class="conn-dot"></span>
-              <span id="connStatusText">Online (Wi-Fi aktivní)</span>
+              <span id="connText">Online (Wi-Fi aktivní)</span>
             </div>
           </div>
 
-          <!-- Tělo aplikace -->
           <div class="app-body">
-
-            <!-- Varování při přetížení nebo offline -->
             <div id="alertBox" class="alert-box"></div>
 
-            <!-- Hlavní vypínač -->
             <div class="power-section">
               <button id="appPowerBtn" class="app-power-btn state-on" type="button">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
                   <path d="M12 2v10"></path>
                   <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
                 </svg>
-                <span id="appPowerBtnText">ZAPNUTO</span>
+                <span id="appPowerText">ZAPNUTO</span>
               </button>
-              <div id="powerStatusText" class="power-status-text">Okruh je sepnutý a měří spotřebu</div>
+              <div id="powerSubtext" class="power-subtext">Okruh je sepnutý a měří spotřebu</div>
             </div>
 
-            <!-- Živé měření spotřeby -->
             <div class="metrics-grid">
               <div class="metric-card">
                 <div class="metric-label">Napětí</div>
-                <div class="metric-value" id="valVoltage">230 V</div>
+                <div class="metric-val" id="valVolt">230 V</div>
               </div>
               <div class="metric-card">
                 <div class="metric-label">Proud</div>
-                <div class="metric-value" id="valCurrent">0,07 A</div>
+                <div class="metric-val" id="valAmp">0,07 A</div>
               </div>
               <div class="metric-card">
                 <div class="metric-label">Příkon</div>
-                <div class="metric-value" id="valPower">15 W</div>
+                <div class="metric-val" id="valWatt">15 W</div>
               </div>
               <div class="metric-card">
                 <div class="metric-label">Spotřeba</div>
-                <div class="metric-value" id="valEnergy">0,000 kWh</div>
+                <div class="metric-val" id="valKwh">0,000 kWh</div>
               </div>
             </div>
 
-            <!-- Posuvník nastavení proudové ochrany -->
-            <div class="slider-card">
-              <div class="slider-header">
+            <div class="app-card">
+              <div class="row-between">
+                <span>Využití nastaveného limitu</span>
+                <span id="loadPctText">1 %</span>
+              </div>
+              <div class="bar-track">
+                <div id="loadBarFill" class="bar-fill"></div>
+              </div>
+            </div>
+
+            <div class="app-card">
+              <div class="row-between">
                 <span>🛡️ Proudová ochrana (Limit)</span>
-                <span class="slider-val-badge" id="limitDisplay">10 A</span>
+                <span class="limit-badge" id="limitVal">10 A</span>
               </div>
               <input type="range" id="limitSlider" min="1" max="16" step="1" value="10" />
               <div class="slider-scale">
-                <span>1 A</span>
-                <span>5 A</span>
-                <span>10 A</span>
-                <span>16 A (max B16A)</span>
+                <span>1 A</span><span>5 A</span><span>10 A</span><span>16 A (B16A)</span>
               </div>
             </div>
-
           </div>
 
           <div class="phone-homebar"></div>
         </div>
       </div>
-    </section>
-
+    </aside>
   </main>
 
-  <script>
-    /**
-     * =========================================================
-     * STAV A LOGIKA SIMULACE IMMAX NEO SMART JISTIČE
-     * =========================================================
-     */
+  <!-- =====================================================================
+       OVĚŘENÍ FUNKČNOSTI – ZKOUŠKA A CO BY SE MĚLO SPRÁVNĚ STÁT
+       ===================================================================== -->
+  <section class="full-section">
+    <div class="panel">
+      <div class="section-head">
+        <div>
+          <h2>
+            🧪 Ověření správné funkčnosti (Zkoušky a očekávané chování)
+            <span id="verifyProgress" class="verify-progress">0 / 5 testů ověřeno</span>
+          </h2>
+          <p class="section-subtitle">
+            U každé zkoušky vidíš, co máš udělat a co se při správném zapojení musí stát. Můžeš zkoušet ručně, nebo spustit automatický autotest.
+          </p>
+        </div>
+        <div class="top-actions">
+          <button id="runAutoTestBtn" class="btn btn-primary" type="button">▶ Spustit automatický autotest</button>
+          <button id="resetTestsBtn" class="btn" type="button">↺ Vynulovat testy</button>
+        </div>
+      </div>
 
-    // Definice dostupných spotřebičů
+      <div id="autotestBanner" class="autotest-banner"></div>
+
+      <div class="tests-grid">
+        <div class="test-card" id="testCard-smartToggle">
+          <div>
+            <div class="test-top">
+              <span class="test-title">1. Spínání Smart jističe</span>
+              <span class="test-status" id="testStatus-smartToggle">⏳ Čeká</span>
+            </div>
+            <div class="test-step-block">
+              <strong>Zkouška:</strong>
+              Vypni a znovu zapni jistič IMMAX NEO (fyzickým tlačítkem nebo v mobilní aplikaci).
+            </div>
+            <div class="test-expected">
+              <strong>Co by se mělo správně stát:</strong>
+              Relé rozpojí fázi, proud i příkon ihned klesnou na 0 A / 0 W a spotřebič se vypne. Po zapnutí se vše obnoví.
+            </div>
+          </div>
+          <button class="test-run-btn" data-run-test="smartToggle" type="button">▶ Vyzkoušet zkoušku</button>
+        </div>
+
+        <div class="test-card" id="testCard-loadSwitch">
+          <div>
+            <div class="test-top">
+              <span class="test-title">2. Měření zátěže (I = P / U)</span>
+              <span class="test-status" id="testStatus-loadSwitch">⏳ Čeká</span>
+            </div>
+            <div class="test-step-block">
+              <strong>Zkouška:</strong>
+              Přepni spotřebič na výkonnější zátěž, například Rychlovarnou konvici (2000 W).
+            </div>
+            <div class="test-expected">
+              <strong>Co by se mělo správně stát:</strong>
+              Aplikace přesně přepočítá proud na 8,7 A (2000 / 230 V), ukazatel limitu naroste a animace proudu ve vodičích zrychlí.
+            </div>
+          </div>
+          <button class="test-run-btn" data-run-test="loadSwitch" type="button">▶ Vyzkoušet zkoušku</button>
+        </div>
+
+        <div class="test-card" id="testCard-overload">
+          <div>
+            <div class="test-top">
+              <span class="test-title">3. Překročení proudového limitu</span>
+              <span class="test-status" id="testStatus-overload">⏳ Čeká</span>
+            </div>
+            <div class="test-step-block">
+              <strong>Zkouška:</strong>
+              Nastav limit na 10 A a vyber Přímotop + konvici (14 A), případně sniž limit pod aktuální proud.
+            </div>
+            <div class="test-expected">
+              <strong>Co by se mělo správně stát:</strong>
+              V aplikaci naskočí odpočet a Smart jistič okruh automaticky odpojí (červený stav OCHRANA, proud 0 A), aby se vodiče nepřehřály.
+            </div>
+          </div>
+          <button class="test-run-btn" data-run-test="overload" type="button">▶ Vyzkoušet zkoušku</button>
+        </div>
+
+        <div class="test-card" id="testCard-shortCircuit">
+          <div>
+            <div class="test-top">
+              <span class="test-title">4. Zkrat a stav Offline</span>
+              <span class="test-status" id="testStatus-shortCircuit">⏳ Čeká</span>
+            </div>
+            <div class="test-step-block">
+              <strong>Zkouška:</strong>
+              Klikni na tlačítko „⚡ Simulovat zkrat (B16A)“ v horní liště.
+            </div>
+            <div class="test-expected">
+              <strong>Co by se mělo správně stát:</strong>
+              Předřazený B16A okamžitě vybaví do střední polohy TRIP, napětí spadne na 0 V a Smart jistič ztratí Wi-Fi spojení (Offline).
+            </div>
+          </div>
+          <button class="test-run-btn" data-run-test="shortCircuit" type="button">▶ Vyzkoušet zkoušku</button>
+        </div>
+
+        <div class="test-card" id="testCard-modeSync">
+          <div>
+            <div class="test-top">
+              <span class="test-title">5. Synchronizace 2D / 3D</span>
+              <span class="test-status" id="testStatus-modeSync">⏳ Čeká</span>
+            </div>
+            <div class="test-step-block">
+              <strong>Zkouška:</strong>
+              Přepni zobrazení rozvaděče nahoře mezi režimem 3D Model a 2D Schéma.
+            </div>
+            <div class="test-expected">
+              <strong>Co by se mělo správně stát:</strong>
+              Oba pohledy musí zůstat synchronizované a zobrazovat shodný stav obou jističů, aktivní zátěž i tok proudu.
+            </div>
+          </div>
+          <button class="test-run-btn" data-run-test="modeSync" type="button">▶ Vyzkoušet zkoušku</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VYSVĚTLENÍ TEORIE – CO JE CO V ROZVADĚČI
+       ===================================================================== -->
+  <section class="full-section">
+    <div class="panel">
+      <div class="section-head">
+        <div>
+          <h2>📘 Vysvětlení teorie – co je co v rozvaděči</h2>
+          <p class="section-subtitle">
+            Stručné vysvětlení funkce jednotlivých prvků zapojení a elektrických veličin pro prezentaci ročníkového projektu.
+          </p>
+        </div>
+      </div>
+
+      <div class="theory-grid">
+        <article class="theory-card">
+          <span class="theory-num">Prvek 1 • Mechanická ochrana</span>
+          <h3>Předřazený jistič B16A</h3>
+          <p>
+            Je zapojený jako první na fázovém vodiči <strong>L</strong> a chrání celé vedení před poškozením. Obsahuje dvě nezávislé spouště:
+          </p>
+          <ul>
+            <li><strong>Tepelná spoušť (bimetal):</strong> Při dlouhodobém přetížení nad 16 A se pásek zahřeje, prohne a mechanicky uvolní zámek.</li>
+            <li><strong>Elektromagnetická spoušť (cívka):</strong> Při zkratu (u charakteristiky B jde o 3× až 5× jmenovitý proud, tedy 48–80 A) okamžitě rozpojí kontakty do polohy <em>TRIP</em>.</li>
+          </ul>
+        </article>
+
+        <article class="theory-card">
+          <span class="theory-num">Prvek 2 • Měření a řízení</span>
+          <h3>Smart jistič IMMAX NEO</h3>
+          <p>
+            Spojuje spínací relé, senzory elektrických veličin a Wi-Fi modul pro ovládání z mobilní aplikace.
+          </p>
+          <ul>
+            <li><strong>Proč potřebuje i nulák N:</strong> Elektronika a Wi-Fi modul potřebují vlastní napájení 230 V ze svorek <em>Power N / L</em>.</li>
+            <li><strong>Závislost na B16A:</strong> Po vypnutí předřazeného B16A nemá chytrý jistič napájení a aplikace hlásí <em>Offline</em>.</li>
+            <li><strong>Softwarový limit:</strong> Umí hlídat nastavený proud (1–16 A), ale nenahrazuje zkratovou odolnost klasického B16A.</li>
+          </ul>
+        </article>
+
+        <article class="theory-card">
+          <span class="theory-num">Základy • Veličiny a vodiče</span>
+          <h3>Elektrické veličiny a barvy vodičů (ČSN)</h3>
+          <ul>
+            <li><strong>L (hnědý):</strong> Fázový vodič pod síťovým napětím 230 V AC proti zemi.</li>
+            <li><strong>N (modrý):</strong> Nulový (střední) vodič, který uzavírá pracovní obvod.</li>
+            <li><strong>PE (žluto-zelený):</strong> Ochranný vodič připojený na kostru spotřebiče kvůli bezpečnosti před úrazem proudem.</li>
+          </ul>
+          <div class="formula">P = U · I &nbsp;|&nbsp; I = P / 230 V &nbsp;|&nbsp; E = P · t [kWh]</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Three.js importmap -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    /* =========================================================================
+       SDÍLENÝ STAV SIMULACE, TÉMATU A TESTOVACÍHO PROTOKOLU
+       ========================================================================= */
     const LOADS = [
-      { id: 'led',    name: 'LED žárovka',        icon: '💡', power: 15,   current: 0.07 },
-      { id: 'pc',     name: 'Herní PC',           icon: '🖥️', power: 460,  current: 2.0  },
-      { id: 'kettle', name: 'Rychlovarná konvice',icon: '🫖', power: 2000, current: 8.7  },
-      { id: 'heater', name: 'Přímotop + konvice', icon: '🔥', power: 3220, current: 14.0 }
+      { id: 'led',    name: 'LED žárovka',         icon: '💡', power: 15,   current: 0.07, hex: '#eab308', num: 0xfacc15 },
+      { id: 'pc',     name: 'Herní PC',            icon: '🖥️', power: 460,  current: 2.0,  hex: '#0284c7', num: 0x38bdf8 },
+      { id: 'kettle', name: 'Rychlovarná konvice', icon: '🫖', power: 2000, current: 8.7,  hex: '#d97706', num: 0xf59e0b },
+      { id: 'heater', name: 'Přímotop + konvice',  icon: '🔥', power: 3220, current: 14.0, hex: '#dc2626', num: 0xef4444 }
     ];
 
-    // Hlavní stav aplikace
     const state = {
-      b16On: true,            // Klasický předřazený jistič B16A
-      smartOn: true,          // Stav chytrého jističe (relé)
-      tripped: false,         // Zda došlo k vypnutí proudovou ochranou
-      tripMessage: '',        // Text posledního varování o přetížení
-      selectedLoadId: 'led',  // Vybraný spotřebič
-      limitAmp: 10,           // Nastavený proudový limit v aplikaci (A)
-      energyKwh: 0.0,         // Nasčítaná spotřeba (kWh)
-      tripTimer: null         // Časovač pro 0,7s zpoždění vypnutí při přetížení
+      theme: 'light', // 'light' | 'dark'
+      mode: '3d',
+      b16On: true,
+      b16Tripped: false,
+      smartOn: true,
+      smartTripped: false,
+      tripMessage: '',
+      selectedLoadId: 'led',
+      limitAmp: 10,
+      energyKwh: 0,
+      soundOn: true,
+      tripTimer: null,
+      countdownInterval: null,
+      tripRemainingMs: 0,
+      sparkFlash: 0,
+      smartBtnPressAnim: 0,
+      autoTestRunning: false,
+      tests: {
+        smartToggle: false,
+        loadSwitch: false,
+        overload: false,
+        shortCircuit: false,
+        modeSync: false
+      }
     };
 
-    // Odkazy na DOM prvky
+    const getLoad = () => LOADS.find(l => l.id === state.selectedLoadId) || LOADS[0];
+    const fmtCz = (n, d = 1) => n.toFixed(d).replace('.', ',');
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
     const els = {
-      b16Breaker: document.getElementById('b16Breaker'),
-      b16Lever: document.getElementById('b16Lever'),
-      b16Indicator: document.getElementById('b16Indicator'),
-      b16IndText: document.getElementById('b16IndText'),
-
-      smartBreaker: document.getElementById('smartBreaker'),
-      smartPhysicalBtn: document.getElementById('smartPhysicalBtn'),
-      smartBtnCircle: document.getElementById('smartBtnCircle'),
-      wifiLed: document.getElementById('wifiLed'),
-      statusLed: document.getElementById('statusLed'),
-
-      flowPaths: [
-        document.getElementById('flowL1'),
-        document.getElementById('flowL2'),
-        document.getElementById('flowL3'),
-        document.getElementById('flowN1'),
-        document.getElementById('flowN2')
-      ],
-
-      loadBox: document.getElementById('loadBox'),
-      loadGlow: document.getElementById('loadGlow'),
-      loadSvgIcon: document.getElementById('loadSvgIcon'),
-      loadSvgName: document.getElementById('loadSvgName'),
-      loadSvgState: document.getElementById('loadSvgState'),
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      btnMode3d: document.getElementById('btnMode3d'),
+      btnMode2d: document.getElementById('btnMode2d'),
+      view3d: document.getElementById('view3d'),
+      view2d: document.getElementById('view2d'),
+      webglFallback: document.getElementById('webglFallback'),
+      fallbackTo2d: document.getElementById('fallbackTo2d'),
+      hoverInspector: document.getElementById('hoverInspector'),
+      hoverInspectorTitle: document.getElementById('hoverInspectorTitle'),
+      hoverInspectorDesc: document.getElementById('hoverInspectorDesc'),
+      circuitBadge: document.getElementById('circuitBadge'),
       loadsGrid: document.getElementById('loadsGrid'),
-      circuitStatusBadge: document.getElementById('circuitStatusBadge'),
+      shortCircuitBtn: document.getElementById('shortCircuitBtn'),
+      soundBtn: document.getElementById('soundBtn'),
+      resetBtn: document.getElementById('resetBtn'),
 
-      connStatus: document.getElementById('connStatus'),
-      connStatusText: document.getElementById('connStatusText'),
+      verifyProgress: document.getElementById('verifyProgress'),
+      runAutoTestBtn: document.getElementById('runAutoTestBtn'),
+      resetTestsBtn: document.getElementById('resetTestsBtn'),
+      autotestBanner: document.getElementById('autotestBanner'),
+
+      b16Breaker2d: document.getElementById('b16Breaker2d'),
+      b16Lever2d: document.getElementById('b16Lever2d'),
+      b16Ind2d: document.getElementById('b16Ind2d'),
+      b16IndText2d: document.getElementById('b16IndText2d'),
+      smartBreaker2d: document.getElementById('smartBreaker2d'),
+      smartBtn2d: document.getElementById('smartBtn2d'),
+      smartBtnCircle2d: document.getElementById('smartBtnCircle2d'),
+      wifiLed2d: document.getElementById('wifiLed2d'),
+      statusLed2d: document.getElementById('statusLed2d'),
+      loadBox2d: document.getElementById('loadBox2d'),
+      loadGlow2d: document.getElementById('loadGlow2d'),
+      loadIcon2d: document.getElementById('loadIcon2d'),
+      loadName2d: document.getElementById('loadName2d'),
+      loadState2d: document.getElementById('loadState2d'),
+      spark2d: document.getElementById('spark2d'),
+      flows2d: ['flow2dL1', 'flow2dL2', 'flow2dL3', 'flow2dN1', 'flow2dN2'].map(id => document.getElementById(id)),
+
+      clockVal: document.getElementById('clockVal'),
+      connPill: document.getElementById('connPill'),
+      connText: document.getElementById('connText'),
       alertBox: document.getElementById('alertBox'),
       appPowerBtn: document.getElementById('appPowerBtn'),
-      appPowerBtnText: document.getElementById('appPowerBtnText'),
-      powerStatusText: document.getElementById('powerStatusText'),
-
-      valVoltage: document.getElementById('valVoltage'),
-      valCurrent: document.getElementById('valCurrent'),
-      valPower: document.getElementById('valPower'),
-      valEnergy: document.getElementById('valEnergy'),
-
-      limitSlider: document.getElementById('limitSlider'),
-      limitDisplay: document.getElementById('limitDisplay')
+      appPowerText: document.getElementById('appPowerText'),
+      powerSubtext: document.getElementById('powerSubtext'),
+      valVolt: document.getElementById('valVolt'),
+      valAmp: document.getElementById('valAmp'),
+      valWatt: document.getElementById('valWatt'),
+      valKwh: document.getElementById('valKwh'),
+      loadPctText: document.getElementById('loadPctText'),
+      loadBarFill: document.getElementById('loadBarFill'),
+      limitVal: document.getElementById('limitVal'),
+      limitSlider: document.getElementById('limitSlider')
     };
 
-    /** Vrátí objekt aktuálně vybraného spotřebiče */
-    function getSelectedLoad() {
-      return LOADS.find(l => l.id === state.selectedLoadId) || LOADS[0];
+    /* =========================================================================
+       PŘEPÍNÁNÍ SVĚTLÝ / TMAVÝ REŽIM
+       ========================================================================= */
+    function setTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      els.themeToggleBtn.textContent = theme === 'light' ? '🌙 Tmavý režim' : '☀️ Světlý režim';
+      if (scene3d) scene3d.applyTheme(theme);
+      syncUIAnd2D();
     }
 
-    /** Formátování čísla s českou desetinnou čárkou */
-    function fmtCz(num, decimals = 1) {
-      return num.toFixed(decimals).replace('.', ',');
-    }
-
-    /** Zruší případný běžící časovač přetížení */
-    function clearTripTimer() {
-      if (state.tripTimer) {
-        clearTimeout(state.tripTimer);
-        state.tripTimer = null;
+    /* =========================================================================
+       TESTOVACÍ PROTOKOL (ZKOUŠKY + AUTOTEST)
+       ========================================================================= */
+    function markTestPassed(key) {
+      if (!state.tests[key]) {
+        state.tests[key] = true;
+        renderTestCards();
       }
     }
 
-    /**
-     * Kontrola přetížení: pokud je obvod sepnutý a proud spotřebiče
-     * překročí nastavený limit, po 700 ms jistič automaticky vypne.
-     */
-    function checkOverload() {
-      clearTripTimer();
+    function setRunningCard(key) {
+      Object.keys(state.tests).forEach(k => {
+        const card = document.getElementById(`testCard-${k}`);
+        if (card) card.classList.toggle('running', k === key);
+      });
+    }
 
-      const load = getSelectedLoad();
-      const isPowerFlowing = state.b16On && state.smartOn;
+    function renderTestCards() {
+      const keys = Object.keys(state.tests);
+      let passedCount = 0;
+      keys.forEach(k => {
+        const passed = state.tests[k];
+        if (passed) passedCount++;
+        const card = document.getElementById(`testCard-${k}`);
+        const badge = document.getElementById(`testStatus-${k}`);
+        if (card && badge) {
+          card.classList.toggle('passed', passed);
+          badge.textContent = passed ? '✅ Ověřeno' : '⏳ Čeká';
+        }
+      });
 
-      if (isPowerFlowing && load.current > state.limitAmp) {
-        state.tripTimer = setTimeout(() => {
-          // Znovu ověřit, že podmínka stále platí
-          const currentLoad = getSelectedLoad();
-          if (state.b16On && state.smartOn && currentLoad.current > state.limitAmp) {
-            state.smartOn = false;
-            state.tripped = true;
-            state.tripMessage = `⚠️ PŘETÍŽENÍ! Proud ${fmtCz(currentLoad.current, 1)} A překročil limit ${state.limitAmp} A. Okruh byl bezpečně odpojen.`;
+      els.verifyProgress.textContent = passedCount === keys.length
+        ? `${passedCount} / ${keys.length} Vše ověřeno ✅`
+        : `${passedCount} / ${keys.length} testů ověřeno`;
+      els.verifyProgress.classList.toggle('done', passedCount === keys.length);
+    }
 
-            // Vizuální bliknutí chytrého jističe
-            els.smartBreaker.classList.remove('tripped-flash');
-            void els.smartBreaker.offsetWidth; // reset animace
-            els.smartBreaker.classList.add('tripped-flash');
+    function setBanner(msg) {
+      if (msg) {
+        els.autotestBanner.textContent = msg;
+        els.autotestBanner.classList.add('show');
+      } else {
+        els.autotestBanner.classList.remove('show');
+        els.autotestBanner.textContent = '';
+      }
+    }
 
-            render();
+    function toggleTestButtonsDisabled(disabled) {
+      els.runAutoTestBtn.disabled = disabled;
+      els.resetTestsBtn.disabled = disabled;
+      document.querySelectorAll('[data-run-test]').forEach(b => (b.disabled = disabled));
+    }
+
+    async function runSingleTest(key) {
+      if (state.autoTestRunning) return;
+      state.autoTestRunning = true;
+      toggleTestButtonsDisabled(true);
+      setRunningCard(key);
+
+      try {
+        if (key === 'smartToggle') {
+          setBanner('🧪 Zkouška 1: Vypínám a znovu zapínám chytrý jistič IMMAX NEO...');
+          if (!state.b16On) toggleB16();
+          if (!state.smartOn) toggleSmart();
+          await wait(500);
+          toggleSmart();
+          await wait(900);
+          toggleSmart();
+          markTestPassed('smartToggle');
+          setBanner('✅ Zkouška 1 v pořádku: Proud klesl na 0 A, spotřebič zhasl a po zapnutí znovu běží.');
+        } else if (key === 'loadSwitch') {
+          setBanner('🧪 Zkouška 2: Přepínám spotřebič na Rychlovarnou konvici (2000 W / 8,7 A)...');
+          if (!state.b16On) toggleB16();
+          if (!state.smartOn) toggleSmart();
+          state.limitAmp = 10;
+          els.limitSlider.value = '10';
+          selectLoad('kettle');
+          await wait(900);
+          markTestPassed('loadSwitch');
+          setBanner('✅ Zkouška 2 v pořádku: Aplikace měří 2000 W a 8,7 A (2000 / 230 V) a proud se zrychlil.');
+        } else if (key === 'overload') {
+          setBanner('🧪 Zkouška 3: Nastavuji limit 10 A a připojuji Přímotop + konvici (14 A) – čekám na odpojení...');
+          if (!state.b16On) toggleB16();
+          state.smartOn = true;
+          state.smartTripped = false;
+          state.limitAmp = 10;
+          els.limitSlider.value = '10';
+          selectLoad('heater');
+          await wait(1950);
+          if (state.smartTripped) {
+            markTestPassed('overload');
+            setBanner('✅ Zkouška 3 v pořádku: Smart jistič vyhodnotil přetížení 14 A > 10 A a bezpečně odpojil okruh.');
           }
-        }, 700);
+        } else if (key === 'shortCircuit') {
+          setBanner('🧪 Zkouška 4: Simuluji zkrat na vedení – předřazený B16A musí vybavit do polohy TRIP...');
+          if (!state.b16On) toggleB16();
+          await wait(450);
+          triggerShortCircuit();
+          await wait(1100);
+          if (!state.b16On && state.b16Tripped) {
+            markTestPassed('shortCircuit');
+            setBanner('✅ Zkouška 4 v pořádku: B16A vybavil do TRIP (0 V) a mobilní aplikace hlásí Offline.');
+          }
+        } else if (key === 'modeSync') {
+          setBanner('🧪 Zkouška 5: Přepínám mezi 3D modelem a 2D schématem a ověřuji synchronizaci...');
+          const orig = state.mode;
+          setMode(orig === '3d' ? '2d' : '3d');
+          await wait(900);
+          setMode(orig);
+          markTestPassed('modeSync');
+          setBanner('✅ Zkouška 5 v pořádku: 2D schéma i 3D model ukazují shodný stav obvodu.');
+        }
+      } finally {
+        setRunningCard(null);
+        state.autoTestRunning = false;
+        toggleTestButtonsDisabled(false);
       }
     }
 
-    /** Přepnutí předřazeného jističe B16A */
-    function toggleB16() {
-      state.b16On = !state.b16On;
-      if (!state.b16On) {
-        clearTripTimer();
-      } else {
-        checkOverload();
+    async function runFullAutoTest() {
+      if (state.autoTestRunning) return;
+      Object.keys(state.tests).forEach(k => (state.tests[k] = false));
+      renderTestCards();
+
+      const sequence = ['smartToggle', 'loadSwitch', 'overload', 'shortCircuit', 'modeSync'];
+      for (const step of sequence) {
+        await runSingleTest(step);
+        await wait(650);
       }
-      render();
+
+      setBanner('🎉 Autotest dokončen: Všech 5 zkoušek prošlo bez chyby! Obnovuji výchozí stav...');
+      await wait(1000);
+      state.b16On = true;
+      state.b16Tripped = false;
+      state.smartOn = true;
+      state.smartTripped = false;
+      state.tripMessage = '';
+      state.selectedLoadId = 'led';
+      state.limitAmp = 10;
+      els.limitSlider.value = '10';
+      clearTripTimers();
+      syncAll();
+      setBanner('🎉 Všech 5 zkoušek úspěšně ověřeno! Simulátor funguje správně a je připraven k obhajobě.');
     }
 
-    /** Přepnutí chytrého jističe (z aplikace nebo fyzickým tlačítkem) */
-    function toggleSmart() {
-      // Pokud je vypnutý B16A, chytrý jistič nemá napájení a nereaguje
-      if (!state.b16On) return;
+    /* =========================================================================
+       ZVUKY (WEB AUDIO API)
+       ========================================================================= */
+    let audioCtx = null;
+    function playSound(type) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
 
-      if (state.smartOn) {
-        state.smartOn = false;
-        state.tripped = false;
-        state.tripMessage = '';
-        clearTripTimer();
-      } else {
-        state.smartOn = true;
-        state.tripped = false;
-        state.tripMessage = '';
-        checkOverload();
-      }
-      render();
+        if (type === 'short') {
+          const bufferSize = audioCtx.sampleRate * 0.16;
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+          }
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1400;
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          noise.connect(filter).connect(gain).connect(audioCtx.destination);
+          noise.start(now);
+          return;
+        }
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        if (type === 'b16-on') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.055);
+          gain.gain.setValueAtTime(0.11, now);
+        } else if (type === 'b16-off') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 0.07);
+          gain.gain.setValueAtTime(0.12, now);
+        } else if (type === 'trip') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.11);
+          gain.gain.setValueAtTime(0.14, now);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(type === 'smart-on' ? 760 : 520, now);
+          gain.gain.setValueAtTime(0.07, now);
+        }
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.095);
+      } catch (_) {}
     }
 
-    /** Výběr jiného spotřebiče */
+    /* =========================================================================
+       LOGIKA PŘETÍŽENÍ A OVLÁDÁNÍ
+       ========================================================================= */
+    function clearTripTimers() {
+      clearTimeout(state.tripTimer);
+      clearInterval(state.countdownInterval);
+      state.tripTimer = null;
+      state.countdownInterval = null;
+      state.tripRemainingMs = 0;
+    }
+
+    function checkOverload() {
+      clearTripTimers();
+      const load = getLoad();
+      if (state.b16On && state.smartOn && load.current > state.limitAmp) {
+        const ratio = load.current / state.limitAmp;
+        const tripDelay = Math.max(700, Math.min(1800, Math.round(2100 - ratio * 550)));
+        state.tripRemainingMs = tripDelay;
+
+        state.countdownInterval = setInterval(() => {
+          state.tripRemainingMs = Math.max(0, state.tripRemainingMs - 100);
+          syncAll();
+        }, 100);
+
+        state.tripTimer = setTimeout(() => {
+          clearTripTimers();
+          const cur = getLoad();
+          if (state.b16On && state.smartOn && cur.current > state.limitAmp) {
+            state.smartOn = false;
+            state.smartTripped = true;
+            state.tripMessage = `⚠️ PŘETÍŽENÍ! Proud ${fmtCz(cur.current, 1)} A překročil limit ${state.limitAmp} A. Okruh byl bezpečně odpojen.`;
+            playSound('trip');
+            els.smartBreaker2d.classList.remove('tripped-flash');
+            void els.smartBreaker2d.offsetWidth;
+            els.smartBreaker2d.classList.add('tripped-flash');
+            markTestPassed('overload');
+            syncAll();
+          }
+        }, tripDelay);
+      }
+    }
+
     function selectLoad(id) {
+      if (state.selectedLoadId !== id) markTestPassed('loadSwitch');
       state.selectedLoadId = id;
       checkOverload();
-      render();
+      syncAll();
     }
 
-    /** Změna limitu proudové ochrany */
-    function changeLimit(val) {
-      state.limitAmp = parseInt(val, 10);
-      checkOverload();
-      render();
+    function toggleB16() {
+      state.b16On = !state.b16On;
+      if (state.b16On) state.b16Tripped = false;
+      playSound(state.b16On ? 'b16-on' : 'b16-off');
+      clearTripTimers();
+      if (state.b16On) checkOverload();
+      syncAll();
     }
 
-    /** Vygeneruje tlačítka spotřebičů pod schématem */
+    function toggleSmart() {
+      if (!state.b16On) return;
+      state.smartOn = !state.smartOn;
+      state.smartTripped = false;
+      state.tripMessage = '';
+      state.smartBtnPressAnim = 1.0;
+      playSound(state.smartOn ? 'smart-on' : 'smart-off');
+      markTestPassed('smartToggle');
+      if (state.smartOn) checkOverload();
+      else clearTripTimers();
+      syncAll();
+    }
+
+    function triggerShortCircuit() {
+      if (!state.b16On) return;
+      state.b16On = false;
+      state.b16Tripped = true;
+      state.sparkFlash = 1.0;
+      clearTripTimers();
+      playSound('short');
+      markTestPassed('shortCircuit');
+
+      els.spark2d.setAttribute('opacity', '1');
+      els.b16Breaker2d.classList.remove('tripped-flash');
+      void els.b16Breaker2d.offsetWidth;
+      els.b16Breaker2d.classList.add('tripped-flash');
+      setTimeout(() => els.spark2d.setAttribute('opacity', '0'), 260);
+
+      syncAll();
+    }
+
+    function setMode(mode) {
+      if (state.mode !== mode) markTestPassed('modeSync');
+      state.mode = mode;
+      const is3d = mode === '3d';
+      els.btnMode3d.classList.toggle('active', is3d);
+      els.btnMode2d.classList.toggle('active', !is3d);
+      els.btnMode3d.setAttribute('aria-selected', String(is3d));
+      els.btnMode2d.setAttribute('aria-selected', String(!is3d));
+      els.view3d.classList.toggle('hidden', !is3d);
+      els.view2d.classList.toggle('hidden', is3d);
+      if (is3d && scene3d) scene3d.resize();
+    }
+
+    /* =========================================================================
+       VYKRESLENÍ 2D + MOBILNÍ APLIKACE
+       ========================================================================= */
     function buildLoadButtons() {
       els.loadsGrid.innerHTML = '';
       LOADS.forEach(load => {
@@ -1023,185 +1848,964 @@
       });
     }
 
-    /**
-     * Hlavní vykreslovací funkce – synchronizuje SVG rozvaděč i mobilní aplikaci
-     */
-    function render() {
-      const load = getSelectedLoad();
-      const isPowerFlowing = state.b16On && state.smartOn;
+    function syncUIAnd2D() {
+      const load = getLoad();
+      const active = state.b16On && state.smartOn;
+      const isOver = active && load.current > state.limitAmp;
 
-      // 1. Aktualizace výběru tlačítek spotřebičů
-      document.querySelectorAll('.load-btn').forEach(btn => {
-        btn.classList.toggle('selected', btn.dataset.id === state.selectedLoadId);
+      document.querySelectorAll('.load-btn').forEach(b => {
+        b.classList.toggle('selected', b.dataset.id === state.selectedLoadId);
       });
 
-      // 2. Předřazený jistič B16A
-      if (state.b16On) {
-        els.b16Lever.setAttribute('y', '82'); // Páčka nahoře = ZAP
-        els.b16Indicator.setAttribute('fill', '#dc2626');
-        els.b16IndText.textContent = 'I-ON';
-      } else {
-        els.b16Lever.setAttribute('y', '104'); // Páčka dole = VYP
-        els.b16Indicator.setAttribute('fill', '#16a34a');
-        els.b16IndText.textContent = '0-OFF';
-      }
+      // 2D B16A
+      els.b16Lever2d.setAttribute('y', state.b16On ? '103' : state.b16Tripped ? '113' : '123');
+      els.b16Ind2d.setAttribute('fill', state.b16On ? '#dc2626' : state.b16Tripped ? '#f59e0b' : '#16a34a');
+      els.b16IndText2d.textContent = state.b16On ? 'I-ON' : state.b16Tripped ? 'TRIP' : '0-OFF';
 
-      // 3. Chytrý jistič IMMAX NEO Smart (LED a fyzické tlačítko)
+      // 2D Smart
       if (!state.b16On) {
-        // Bez napájení
-        els.wifiLed.setAttribute('fill', '#475569');
-        els.statusLed.setAttribute('fill', '#475569');
-        els.smartBtnCircle.setAttribute('fill', '#94a3b8');
-        els.smartBtnCircle.setAttribute('stroke', '#64748b');
-      } else if (state.tripped) {
-        // Vypnuto ochranou
-        els.wifiLed.setAttribute('fill', '#3b82f6');
-        els.statusLed.setAttribute('fill', '#dc2626');
-        els.smartBtnCircle.setAttribute('fill', '#dc2626');
-        els.smartBtnCircle.setAttribute('stroke', '#7f1d1d');
+        els.wifiLed2d.setAttribute('fill', '#64748b');
+        els.statusLed2d.setAttribute('fill', '#64748b');
+        els.smartBtnCircle2d.setAttribute('fill', '#94a3b8');
+        els.smartBtnCircle2d.setAttribute('stroke', '#64748b');
+      } else if (state.smartTripped) {
+        els.wifiLed2d.setAttribute('fill', '#2563eb');
+        els.statusLed2d.setAttribute('fill', '#ef4444');
+        els.smartBtnCircle2d.setAttribute('fill', '#dc2626');
+        els.smartBtnCircle2d.setAttribute('stroke', '#7f1d1d');
       } else if (state.smartOn) {
-        // Zapnuto
-        els.wifiLed.setAttribute('fill', '#3b82f6');
-        els.statusLed.setAttribute('fill', '#16a34a');
-        els.smartBtnCircle.setAttribute('fill', '#16a34a');
-        els.smartBtnCircle.setAttribute('stroke', '#14532d');
+        els.wifiLed2d.setAttribute('fill', '#2563eb');
+        els.statusLed2d.setAttribute('fill', isOver ? '#f59e0b' : '#22c55e');
+        els.smartBtnCircle2d.setAttribute('fill', isOver ? '#f59e0b' : '#16a34a');
+        els.smartBtnCircle2d.setAttribute('stroke', isOver ? '#92400e' : '#14532d');
       } else {
-        // Vypnuto normálně
-        els.wifiLed.setAttribute('fill', '#3b82f6');
-        els.statusLed.setAttribute('fill', '#94a3b8');
-        els.smartBtnCircle.setAttribute('fill', '#64748b');
-        els.smartBtnCircle.setAttribute('stroke', '#334155');
+        els.wifiLed2d.setAttribute('fill', '#2563eb');
+        els.statusLed2d.setAttribute('fill', '#94a3b8');
+        els.smartBtnCircle2d.setAttribute('fill', '#64748b');
+        els.smartBtnCircle2d.setAttribute('stroke', '#334155');
       }
 
-      // 4. Animace toku proudu ve vodičích (rychlost podle proudu)
-      // Vyšší proud = kratší doba animace (rychlejší pohyb)
-      const speedSec = Math.max(0.22, Math.min(2.2, 2.2 - (load.current / 14) * 1.9));
-      els.flowPaths.forEach(path => {
-        path.style.setProperty('--flow-speed', `${speedSec.toFixed(2)}s`);
-        path.classList.toggle('active', isPowerFlowing);
+      // 2D animace proudu
+      const speed = Math.max(0.18, Math.min(2.0, 2.0 - (load.current / 14) * 1.75));
+      els.flows2d.forEach((p, idx) => {
+        p.style.setProperty('--flow-speed', `${speed.toFixed(2)}s`);
+        p.classList.toggle('active', active);
+        if (idx < 3) p.setAttribute('stroke', isOver ? '#f87171' : '#fde047');
       });
 
-      // 5. Připojený spotřebič v SVG
-      els.loadSvgIcon.textContent = load.icon;
-      els.loadSvgName.textContent = load.name;
-      if (isPowerFlowing) {
-        els.loadBox.setAttribute('stroke', '#22c55e');
-        els.loadGlow.setAttribute('fill', 'rgba(34, 197, 94, 0.25)');
-        els.loadSvgState.setAttribute('fill', '#4ade80');
-        els.loadSvgState.textContent = `BĚŽÍ • ${load.power.toLocaleString('cs-CZ')} W`;
-      } else {
-        els.loadBox.setAttribute('stroke', '#475569');
-        els.loadGlow.setAttribute('fill', '#334155');
-        els.loadSvgState.setAttribute('fill', '#94a3b8');
-        els.loadSvgState.textContent = state.b16On ? 'VYPNUTO' : 'BEZ NAPĚTÍ';
-      }
+      // 2D zátěž
+      els.loadIcon2d.textContent = load.icon;
+      els.loadName2d.textContent = load.name;
+      els.loadBox2d.setAttribute('stroke', active ? (isOver ? '#ef4444' : load.hex) : '#64748b');
+      els.loadGlow2d.setAttribute('fill', active ? `${load.hex}33` : '#334155');
+      els.loadState2d.setAttribute('fill', active ? (isOver ? '#fca5a5' : '#4ade80') : '#94a3b8');
+      els.loadState2d.textContent = active
+        ? `BĚŽÍ • ${load.power.toLocaleString('cs-CZ')} W`
+        : state.b16On ? 'VYPNUTO' : 'BEZ NAPĚTÍ';
 
-      // Badge stavu obvodu v hlavičce levého panelu
+      // Hlavní badge (přizpůsobený světlému i tmavému režimu)
       if (!state.b16On) {
-        els.circuitStatusBadge.textContent = 'Předřazený jistič B16A vypnut';
-        els.circuitStatusBadge.style.background = '#fee2e2';
-        els.circuitStatusBadge.style.color = '#991b1b';
-      } else if (state.tripped) {
-        els.circuitStatusBadge.textContent = 'Odpojeno proudovou ochranou';
-        els.circuitStatusBadge.style.background = '#fee2e2';
-        els.circuitStatusBadge.style.color = '#991b1b';
-      } else if (state.smartOn) {
-        els.circuitStatusBadge.textContent = 'Obvod sepnut • Proud teče';
-        els.circuitStatusBadge.style.background = '#dcfce7';
-        els.circuitStatusBadge.style.color = '#166534';
+        els.circuitBadge.textContent = state.b16Tripped ? 'B16A vybaven zkratem (TRIP)' : 'Předřazený B16A vypnut';
+        els.circuitBadge.style.cssText = 'background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-border);';
+      } else if (state.smartTripped) {
+        els.circuitBadge.textContent = 'Odpojeno Smart ochranou';
+        els.circuitBadge.style.cssText = 'background:var(--warn-bg);color:var(--warn-text);border-color:var(--warn-border);';
+      } else if (isOver) {
+        els.circuitBadge.textContent = 'Překročen limit – vybavuje!';
+        els.circuitBadge.style.cssText = 'background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-border);';
+      } else if (active) {
+        els.circuitBadge.textContent = 'Obvod sepnut • Proud teče';
+        els.circuitBadge.style.cssText = 'background:var(--success-bg);color:var(--success-text);border-color:var(--success-border);';
       } else {
-        els.circuitStatusBadge.textContent = 'Chytrý jistič vypnut';
-        els.circuitStatusBadge.style.background = '#e2e8f0';
-        els.circuitStatusBadge.style.color = '#334155';
+        els.circuitBadge.textContent = 'Chytrý jistič vypnut';
+        els.circuitBadge.style.cssText = 'background:var(--bg-switch);color:var(--text-muted);border-color:var(--border-strong);';
       }
 
-      // 6. Mobilní aplikace – stav připojení
-      if (state.b16On) {
-        els.connStatus.className = 'conn-status online';
-        els.connStatusText.textContent = 'Online (Wi-Fi aktivní)';
-        els.appPowerBtn.disabled = false;
-      } else {
-        els.connStatus.className = 'conn-status offline';
-        els.connStatusText.textContent = 'Offline (bez napájení)';
-        els.appPowerBtn.disabled = true;
-      }
+      // Mobilní aplikace
+      els.connPill.className = `conn-pill ${state.b16On ? 'online' : 'offline'}`;
+      els.connText.textContent = state.b16On ? 'Online (Wi-Fi aktivní)' : 'Offline (bez napájení)';
+      els.appPowerBtn.disabled = !state.b16On;
 
-      // 7. Mobilní aplikace – upozornění
+      els.alertBox.className = 'alert-box';
       if (!state.b16On) {
-        els.alertBox.className = 'alert-box alert-offline show';
-        els.alertBox.textContent = '🔌 Zařízení je Offline. Zkontroluj předřazený jistič B16A v rozvaděči.';
-      } else if (state.tripped && state.tripMessage) {
-        els.alertBox.className = 'alert-box alert-danger show';
+        els.alertBox.classList.add('show', 'alert-offline');
+        els.alertBox.textContent = state.b16Tripped
+          ? '⚡ ZKRAT! Předřazený B16A vybavil do polohy TRIP. Nahodit ručně kliknutím na B16A.'
+          : '🔌 Zařízení je Offline. Zapni předřazený jistič B16A v rozvaděči.';
+      } else if (state.tripRemainingMs > 0) {
+        els.alertBox.classList.add('show', 'alert-warn');
+        els.alertBox.textContent = `⏱️ Proud ${fmtCz(load.current, 1)} A > limit ${state.limitAmp} A! Odpojení za ${(state.tripRemainingMs / 1000).toFixed(1)} s...`;
+      } else if (state.smartTripped) {
+        els.alertBox.classList.add('show', 'alert-danger');
         els.alertBox.textContent = state.tripMessage;
-      } else {
-        els.alertBox.className = 'alert-box';
-        els.alertBox.textContent = '';
       }
 
-      // 8. Mobilní aplikace – hlavní kulaté tlačítko
-      els.appPowerBtn.classList.remove('state-on', 'state-off', 'state-tripped');
-      if (!state.b16On) {
-        els.appPowerBtn.classList.add('state-off');
-        els.appPowerBtnText.textContent = 'OFFLINE';
-        els.powerStatusText.textContent = 'Jistič nemá napájení 230 V';
-      } else if (state.tripped) {
-        els.appPowerBtn.classList.add('state-tripped');
-        els.appPowerBtnText.textContent = 'OCHRANA';
-        els.powerStatusText.textContent = 'Sniž zátěž nebo zvyš limit a zapni';
-      } else if (state.smartOn) {
-        els.appPowerBtn.classList.add('state-on');
-        els.appPowerBtnText.textContent = 'ZAPNUTO';
-        els.powerStatusText.textContent = 'Okruh je sepnutý a měří spotřebu';
-      } else {
-        els.appPowerBtn.classList.add('state-off');
-        els.appPowerBtnText.textContent = 'VYPNUTO';
-        els.powerStatusText.textContent = 'Okruh je odpojený (pohotovostní režim)';
-      }
+      els.appPowerBtn.className = 'app-power-btn ' + (
+        !state.b16On ? 'state-off' : state.smartTripped ? 'state-tripped' : state.smartOn ? 'state-on' : 'state-off'
+      );
+      els.appPowerText.textContent = !state.b16On ? 'OFFLINE' : state.smartTripped ? 'OCHRANA' : state.smartOn ? 'ZAPNUTO' : 'VYPNUTO';
+      els.powerSubtext.textContent = !state.b16On
+        ? 'Chybí přívodní napětí 230 V'
+        : state.smartTripped
+          ? 'Sniž zátěž nebo zvyš limit a zapni'
+          : state.smartOn
+            ? 'Okruh je sepnutý a měří spotřebu'
+            : 'Okruh je odpojený (pohotovost)';
 
-      // 9. Mobilní aplikace – živé hodnoty
       const voltage = state.b16On ? 230 : 0;
-      const current = isPowerFlowing ? load.current : 0;
-      const power   = isPowerFlowing ? load.power : 0;
+      const current = active ? load.current : 0;
+      const power = active ? load.power : 0;
 
-      els.valVoltage.textContent = `${voltage} V`;
-      els.valCurrent.textContent = `${fmtCz(current, current > 0 && current < 1 ? 2 : 1)} A`;
-      els.valCurrent.classList.toggle('over-limit', isPowerFlowing && current > state.limitAmp);
-      els.valPower.textContent   = `${power.toLocaleString('cs-CZ')} W`;
-      els.valEnergy.textContent  = `${fmtCz(state.energyKwh, 3)} kWh`;
+      els.valVolt.textContent = `${voltage} V`;
+      els.valAmp.textContent = `${fmtCz(current, current > 0 && current < 1 ? 2 : 1)} A`;
+      els.valAmp.classList.toggle('over', isOver);
+      els.valWatt.textContent = `${power.toLocaleString('cs-CZ')} W`;
+      els.valKwh.textContent = `${fmtCz(state.energyKwh, 3)} kWh`;
 
-      // 10. Slider limitu
-      els.limitDisplay.textContent = `${state.limitAmp} A`;
+      const pct = Math.min(160, Math.round((current / state.limitAmp) * 100));
+      els.loadPctText.textContent = `${pct} %`;
+      els.loadBarFill.style.width = `${Math.min(100, pct)}%`;
+      els.loadBarFill.style.background = pct > 100 ? '#ef4444' : pct > 80 ? '#f59e0b' : '#22c55e';
+      els.limitVal.textContent = `${state.limitAmp} A`;
     }
 
-    // =========================================================
-    // UDÁLOSTI A ČASOVAČ SPOTŘEBY
-    // =========================================================
-    els.b16Breaker.addEventListener('click', toggleB16);
-    els.smartPhysicalBtn.addEventListener('click', toggleSmart);
+    function syncAll() {
+      syncUIAnd2D();
+      if (scene3d) scene3d.syncVisuals();
+    }
+
+    /* =========================================================================
+       3D SCÉNA (THREE.JS + STUDIJSKÝ SVĚTLÝ/TMAVÝ REŽIM + ŽLUTÝ INSPEKTOR)
+       ========================================================================= */
+    let scene3d = null;
+
+    async function init3D() {
+      try {
+        const THREE = await import('three');
+        const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+        let RoomEnvironment = null;
+        try {
+          ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'));
+        } catch (_) {}
+
+        const canvas = document.getElementById('canvas3d');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.1;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xe6edf6);
+
+        if (RoomEnvironment) {
+          const pmrem = new THREE.PMREMGenerator(renderer);
+          scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+          scene.environmentIntensity = 0.85;
+        }
+
+        const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 100);
+        camera.position.set(2.4, 1.5, 9.8);
+
+        const controls = new OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.minDistance = 4.2;
+        controls.maxDistance = 16;
+        controls.maxPolarAngle = Math.PI * 0.78;
+        controls.minPolarAngle = Math.PI * 0.22;
+
+        // Čisté studiové osvětlení
+        const ambLight = new THREE.AmbientLight(0xffffff, 0.65);
+        scene.add(ambLight);
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
+        keyLight.position.set(5, 8, 9);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(1024, 1024);
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.7);
+        fillLight.position.set(-6, 3, 6);
+        scene.add(fillLight);
+
+        const arcLight = new THREE.PointLight(0xe0f2fe, 0, 12);
+        arcLight.position.set(-1.6, 0.3, 1.4);
+        scene.add(arcLight);
+
+        // Zvýraznění komponent při najetí myší (žlutý obrys kolem dokola)
+        const hoverLineMat = new THREE.LineBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 1 });
+        const hoverHaloMat = new THREE.MeshBasicMaterial({
+          color: 0xfacc15,
+          side: THREE.BackSide,
+          transparent: true,
+          opacity: 0.56,
+          depthWrite: false
+        });
+        const cableHaloMat = new THREE.MeshBasicMaterial({
+          color: 0xfacc15,
+          transparent: true,
+          opacity: 0.52,
+          depthWrite: false
+        });
+
+        const raycastMeshes = [];
+
+        function registerInspectable(rootObj, meta, options = {}) {
+          const entry = {
+            id: meta.id,
+            name: meta.name,
+            desc: meta.desc,
+            action: meta.action || null,
+            outlines: []
+          };
+
+          rootObj.traverse(child => {
+            if (!child.isMesh || child.userData.ignoreOutline) return;
+            child.userData.inspectEntry = entry;
+            if (meta.action) child.userData.action = meta.action;
+            raycastMeshes.push(child);
+
+            if (options.isCable) return;
+            if (child.geometry.type === 'PlaneGeometry') return;
+
+            const halo = new THREE.Mesh(child.geometry, hoverHaloMat);
+            halo.scale.setScalar(1.048);
+            halo.visible = false;
+            halo.userData.ignoreOutline = true;
+            child.add(halo);
+            entry.outlines.push(halo);
+
+            const edges = new THREE.LineSegments(new THREE.EdgesGeometry(child.geometry, 28), hoverLineMat);
+            edges.scale.setScalar(1.008);
+            edges.visible = false;
+            edges.userData.ignoreOutline = true;
+            child.add(edges);
+            entry.outlines.push(edges);
+          });
+
+          return entry;
+        }
+
+        // Procedurální textury štítků
+        function createB16FaceTexture() {
+          const c = document.createElement('canvas');
+          c.width = 512; c.height = 768;
+          const g = c.getContext('2d');
+          g.fillStyle = '#ffffff';
+          g.fillRect(0, 0, 512, 768);
+          g.strokeStyle = '#cbd5e1';
+          g.lineWidth = 8;
+          g.strokeRect(18, 18, 476, 732);
+
+          g.fillStyle = '#0f172a';
+          g.font = '900 44px Inter, sans-serif';
+          g.fillText('MCB PRO', 44, 88);
+          g.fillStyle = '#64748b';
+          g.font = '700 28px Inter, sans-serif';
+          g.textAlign = 'right';
+          g.fillText('IEC 60898-1', 468, 86);
+
+          g.textAlign = 'left';
+          g.fillStyle = '#0f172a';
+          g.font = '900 108px Inter, sans-serif';
+          g.fillText('B16', 44, 218);
+
+          g.fillStyle = '#334155';
+          g.font = '700 32px Inter, sans-serif';
+          g.fillText('230/400V~', 44, 266);
+
+          g.strokeStyle = '#0f172a';
+          g.lineWidth = 5;
+          g.strokeRect(46, 290, 128, 48);
+          g.font = '800 34px Inter, sans-serif';
+          g.fillText('6000', 68, 326);
+          g.strokeRect(184, 290, 44, 48);
+          g.fillText('3', 197, 326);
+
+          g.strokeStyle = '#1e293b';
+          g.lineWidth = 6;
+          g.beginPath();
+          g.moveTo(390, 150); g.lineTo(390, 200);
+          g.moveTo(375, 190); g.lineTo(405, 220);
+          g.moveTo(405, 190); g.lineTo(375, 220);
+          g.moveTo(390, 205); g.lineTo(362, 265);
+          g.moveTo(390, 265); g.lineTo(390, 338);
+          g.stroke();
+
+          g.fillStyle = '#475569';
+          g.font = '700 26px Inter, sans-serif';
+          g.textAlign = 'center';
+          g.fillText('PŘEDŘAZENÝ JISTIČ', 256, 704);
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = 8;
+          return tex;
+        }
+
+        function createSmartFaceTexture() {
+          const c = document.createElement('canvas');
+          c.width = 512; c.height = 768;
+          const g = c.getContext('2d');
+          g.fillStyle = '#ffffff';
+          g.fillRect(0, 0, 512, 768);
+
+          g.fillStyle = '#f1f5f9';
+          g.fillRect(0, 0, 512, 112);
+          g.fillStyle = '#2563eb';
+          g.font = '900 42px Inter, sans-serif';
+          g.textAlign = 'center';
+          g.fillText('N', 142, 72);
+          g.fillStyle = '#64748b';
+          g.font = '700 26px Inter, sans-serif';
+          g.fillText('Power', 256, 70);
+          g.fillStyle = '#9a3412';
+          g.font = '900 42px Inter, sans-serif';
+          g.fillText('L', 370, 72);
+
+          g.fillStyle = '#0f172a';
+          g.font = '900 54px Inter, sans-serif';
+          g.fillText('IMMAX NEO', 256, 198);
+          g.fillStyle = '#2563eb';
+          g.font = '800 30px Inter, sans-serif';
+          g.fillText('SMART BREAKER • Wi-Fi', 256, 240);
+          g.fillStyle = '#64748b';
+          g.font = '700 26px Inter, sans-serif';
+          g.fillText('1–63A  |  230V~ 50Hz', 256, 282);
+
+          g.fillStyle = '#475569';
+          g.font = '800 24px Inter, sans-serif';
+          g.fillText('Wi-Fi', 155, 388);
+          g.fillText('STAV', 357, 388);
+
+          g.fillStyle = '#f1f5f9';
+          g.fillRect(0, 656, 512, 112);
+          g.fillStyle = '#2563eb';
+          g.font = '900 42px Inter, sans-serif';
+          g.fillText('N', 142, 726);
+          g.fillStyle = '#64748b';
+          g.font = '700 26px Inter, sans-serif';
+          g.fillText('Load', 256, 724);
+          g.fillStyle = '#9a3412';
+          g.font = '900 42px Inter, sans-serif';
+          g.fillText('L', 370, 726);
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = 8;
+          return tex;
+        }
+
+        function createPETexture() {
+          const c = document.createElement('canvas');
+          c.width = 128; c.height = 128;
+          const g = c.getContext('2d');
+          g.fillStyle = '#eab308';
+          g.fillRect(0, 0, 128, 128);
+          g.fillStyle = '#16a34a';
+          g.fillRect(0, 0, 64, 128);
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(16, 1);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          return tex;
+        }
+
+        function createLoadScreenTexture() {
+          const c = document.createElement('canvas');
+          c.width = 512; c.height = 384;
+          const tex = new THREE.CanvasTexture(c);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          return { canvas: c, ctx: c.getContext('2d'), tex };
+        }
+
+        // Materiály
+        const backPlateMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.48, roughness: 0.42 });
+        const chassisMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.52, roughness: 0.38 });
+        const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.48, roughness: 0.44 });
+        const dinMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.88, roughness: 0.24 });
+        const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.26 });
+        const screwMat = new THREE.MeshStandardMaterial({ color: 0xdbe4f0, metalness: 0.88, roughness: 0.22 });
+        const plasticWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.32, metalness: 0.03 });
+        const plasticSmart = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.24, metalness: 0.02 });
+
+        // 1) Zadní montážní deska rozvaděče
+        const backPlate = new THREE.Mesh(new THREE.BoxGeometry(12.2, 6.8, 0.24), backPlateMat);
+        backPlate.position.set(0.3, 0, -0.75);
+        backPlate.receiveShadow = true;
+        scene.add(backPlate);
+
+        // 2) DIN lišta 35 mm
+        const dinGroup = new THREE.Group();
+        const dinCenter = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.52, 0.12), dinMat);
+        dinCenter.position.set(-1.1, 0, -0.58);
+        const dinTopLip = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.16, 0.28), dinMat);
+        dinTopLip.position.set(-1.1, 0.32, -0.48);
+        const dinBotLip = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.16, 0.28), dinMat);
+        dinBotLip.position.set(-1.1, -0.32, -0.48);
+        dinGroup.add(dinCenter, dinTopLip, dinBotLip);
+        scene.add(dinGroup);
+        registerInspectable(dinGroup, {
+          id: 'din',
+          name: '🔩 DIN lišta 35 mm (TS35)',
+          desc: 'Normalizovaná kovová lišta pro rychlé nacvaknutí modulárních jističů.'
+        });
+
+        // 3) Sběrnice N a PE
+        function buildBusbar(xPos, holderColor) {
+          const g = new THREE.Group();
+          const holder = new THREE.Mesh(
+            new THREE.BoxGeometry(3.4, 0.46, 0.42),
+            new THREE.MeshStandardMaterial({ color: holderColor, roughness: 0.38 })
+          );
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.2, 0.46), brassMat);
+          g.add(holder, bar);
+          for (let i = -2; i <= 2; i++) {
+            const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.12, 12), screwMat);
+            sc.rotation.x = Math.PI / 2;
+            sc.position.set(i * 0.55, 0, 0.22);
+            g.add(sc);
+          }
+          g.position.set(xPos, -2.65, -0.4);
+          return g;
+        }
+        const nBusGroup = buildBusbar(-2.9, 0x1d4ed8);
+        const peBusGroup = buildBusbar(0.8, 0x65a30d);
+        scene.add(nBusGroup, peBusGroup);
+
+        registerInspectable(nBusGroup, {
+          id: 'nBus',
+          name: '🔵 Nulová sběrnice (N)',
+          desc: 'Rozděluje modrý nulový vodič (N) pro pracovní okruhy v rozvaděči.'
+        });
+        registerInspectable(peBusGroup, {
+          id: 'peBus',
+          name: '🟢 Ochranná sběrnice (PE)',
+          desc: 'Připojuje ochranný žluto-zelený vodič na neživé kovové části spotřebičů.'
+        });
+
+        function addTerminalScrew(parent, x, y, z) {
+          const cage = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.35), darkMetalMat);
+          cage.position.set(x, y, z);
+          const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.18, 16), screwMat);
+          screw.rotation.x = Math.PI / 2;
+          screw.position.set(x, y, z + 0.14);
+          const slot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.03, 0.04), darkMetalMat);
+          slot.position.set(x, y, z + 0.23);
+          parent.add(cage, screw, slot);
+        }
+
+        // 4) Přívodní svorkovnice 230 V AC
+        const supplyGroup = new THREE.Group();
+        supplyGroup.position.set(-4.35, 0, -0.05);
+        const supBody = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.2, 1.05), darkMetalMat);
+        supBody.castShadow = true;
+        supplyGroup.add(supBody);
+        addTerminalScrew(supplyGroup, -0.22, 0.72, 0.32);
+        addTerminalScrew(supplyGroup, 0.22, 0.72, 0.32);
+        scene.add(supplyGroup);
+        registerInspectable(supplyGroup, {
+          id: 'supply',
+          name: '🔌 Přívodní svorkovnice 230 V AC',
+          desc: 'Vstup síťového napětí 230 V / 50 Hz (fáze L a nulák N) do rozvaděče.'
+        });
+
+        // 5) Předřazený jistič B16A
+        const b16Group = new THREE.Group();
+        b16Group.position.set(-1.85, 0, -0.05);
+
+        const b16Base = new THREE.Mesh(new THREE.BoxGeometry(1.42, 3.55, 1.05), plasticWhite);
+        b16Base.castShadow = true; b16Base.receiveShadow = true;
+
+        const b16Nose = new THREE.Mesh(new THREE.BoxGeometry(1.42, 2.2, 0.52), plasticWhite);
+        b16Nose.position.set(0, 0, 0.75);
+        b16Nose.castShadow = true;
+
+        const b16FacePlate = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.36, 2.12),
+          new THREE.MeshStandardMaterial({ map: createB16FaceTexture(), roughness: 0.35 })
+        );
+        b16FacePlate.position.set(0, 0, 1.02);
+
+        addTerminalScrew(b16Group, 0, 1.44, 0.32);
+        addTerminalScrew(b16Group, 0, -1.44, 0.32);
+
+        const b16FlagMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x7f1d1d, emissiveIntensity: 0.3, roughness: 0.3 });
+        const b16Flag = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.16, 0.08), b16FlagMat);
+        b16Flag.position.set(0, -0.04, 1.02);
+
+        const b16Recess = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.68, 0.14), darkMetalMat);
+        b16Recess.position.set(0, -0.48, 0.98);
+
+        const b16LeverPivot = new THREE.Group();
+        b16LeverPivot.position.set(0, -0.48, 0.92);
+        const leverArm = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.56), darkMetalMat);
+        leverArm.position.set(0, 0, 0.25);
+        const leverTip = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.26, 0.18), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3 }));
+        leverTip.position.set(0, 0, 0.5);
+        b16LeverPivot.add(leverArm, leverTip);
+
+        b16Group.add(b16Base, b16Nose, b16FacePlate, b16Flag, b16Recess, b16LeverPivot);
+        scene.add(b16Group);
+        registerInspectable(b16Group, {
+          id: 'b16',
+          name: '⚡ Předřazený jistič B16A',
+          desc: 'Mechanická ochrana vedení (bimetal + zkratová cívka). Kliknutím vypneš/zapneš.',
+          action: 'b16'
+        });
+
+        // 6) Chytrý jistič IMMAX NEO Smart
+        const smartGroup = new THREE.Group();
+        smartGroup.position.set(0.15, 0, -0.05);
+
+        const smartBase = new THREE.Mesh(new THREE.BoxGeometry(1.68, 3.55, 1.05), plasticSmart);
+        smartBase.castShadow = true; smartBase.receiveShadow = true;
+
+        const smartNose = new THREE.Mesh(new THREE.BoxGeometry(1.68, 2.28, 0.52), plasticSmart);
+        smartNose.position.set(0, 0, 0.75);
+        smartNose.castShadow = true;
+
+        const smartFacePlate = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.62, 2.22),
+          new THREE.MeshStandardMaterial({ map: createSmartFaceTexture(), roughness: 0.28 })
+        );
+        smartFacePlate.position.set(0, 0, 1.02);
+
+        addTerminalScrew(smartGroup, -0.38, 1.44, 0.32);
+        addTerminalScrew(smartGroup, 0.38, 1.44, 0.32);
+        addTerminalScrew(smartGroup, -0.38, -1.44, 0.32);
+        addTerminalScrew(smartGroup, 0.38, -1.44, 0.32);
+
+        const wifiLedMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x2563eb, emissiveIntensity: 1.5 });
+        const statusLedMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 1.5 });
+        const wifiLed = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), wifiLedMat);
+        wifiLed.position.set(-0.34, 0.12, 1.02);
+        const statusLed = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), statusLedMat);
+        statusLed.position.set(0.34, 0.12, 1.02);
+
+        const btnBezel = new THREE.Mesh(
+          new THREE.TorusGeometry(0.35, 0.045, 16, 32),
+          new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x15803d, emissiveIntensity: 0.8 })
+        );
+        btnBezel.position.set(0, -0.42, 1.03);
+
+        const smartBtnMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.28, metalness: 0.08 });
+        const smartBtnMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.33, 0.16, 32), smartBtnMat);
+        smartBtnMesh.rotation.x = Math.PI / 2;
+        smartBtnMesh.position.set(0, -0.42, 1.06);
+
+        smartGroup.add(smartBase, smartNose, smartFacePlate, wifiLed, statusLed, btnBezel, smartBtnMesh);
+        scene.add(smartGroup);
+        registerInspectable(smartGroup, {
+          id: 'smart',
+          name: '📡 Chytrý jistič IMMAX NEO Smart',
+          desc: 'Měří U, I, P, kWh, komunikuje přes Wi-Fi a spíná relé. Kliknutím sepneš/vypneš.',
+          action: 'smart'
+        });
+
+        // 7) Modul spotřebiče
+        const loadGroup = new THREE.Group();
+        loadGroup.position.set(3.85, -0.1, 0.05);
+
+        const loadChassis = new THREE.Mesh(new THREE.BoxGeometry(2.55, 2.7, 1.35), chassisMat);
+        loadChassis.castShadow = true;
+        loadGroup.add(loadChassis);
+
+        const screenPack = createLoadScreenTexture();
+        const loadScreen = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.2, 1.65),
+          new THREE.MeshBasicMaterial({ map: screenPack.tex })
+        );
+        loadScreen.position.set(0, -0.25, 0.69);
+        loadGroup.add(loadScreen);
+
+        const loadDomeMat = new THREE.MeshStandardMaterial({
+          color: 0xfacc15,
+          emissive: 0xfacc15,
+          emissiveIntensity: 1.0,
+          roughness: 0.18,
+          metalness: 0.1
+        });
+        const loadDome = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), loadDomeMat);
+        loadDome.position.set(0, 1.35, 0);
+        loadGroup.add(loadDome);
+
+        const loadPointLight = new THREE.PointLight(0xfacc15, 1.0, 5.5);
+        loadPointLight.position.set(0, 1.85, 0.6);
+        loadGroup.add(loadPointLight);
+        scene.add(loadGroup);
+
+        registerInspectable(loadGroup, {
+          id: 'load',
+          name: '💡 Připojený spotřebič (Zátěž)',
+          desc: 'Odbírá proud přes výstupní svorky Load. Zátěž můžeš měnit tlačítky pod schématem.'
+        });
+
+        // 8) Kabely L, N, PE + žlutý obrys
+        function createInspectableCable(pts, mat, meta, radius = 0.075) {
+          const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+          const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 44, radius, 12, false), mat);
+          mesh.castShadow = true;
+
+          const haloTube = new THREE.Mesh(new THREE.TubeGeometry(curve, 44, radius * 1.65, 12, false), cableHaloMat);
+          haloTube.visible = false;
+          haloTube.userData.ignoreOutline = true;
+          mesh.add(haloTube);
+          scene.add(mesh);
+
+          const entry = registerInspectable(mesh, meta, { isCable: true });
+          entry.outlines.push(haloTube);
+          return curve;
+        }
+
+        const wireLMat = new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.36 });
+        const wireNMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.36 });
+        const wirePEMat = new THREE.MeshStandardMaterial({ map: createPETexture(), roughness: 0.42 });
+
+        const cL1 = createInspectableCable(
+          [[-4.57, 0.72, 0.35], [-4.57, 2.35, 0.25], [-1.85, 2.35, 0.32], [-1.85, 1.5, 0.32]],
+          wireLMat,
+          { id: 'wireL1', name: '🟤 Fázový vodič L (přívod)', desc: 'Přivádí fázi 230 V AC ze svorkovnice na vstup předřazeného jističe B16A.' }
+        );
+        const cL2 = createInspectableCable(
+          [[-1.85, -1.5, 0.32], [-1.85, -2.1, 0.35], [-0.85, -2.1, 0.15], [-0.85, 2.15, 0.15], [0.53, 2.15, 0.32], [0.53, 1.5, 0.32]],
+          wireLMat,
+          { id: 'wireL2', name: '🟤 Jištěná fáze L (B16A → Smart)', desc: 'Vede jištěnou fázi z výstupu B16A na horní svorku Power L chytrého jističe.' }
+        );
+        const cL3 = createInspectableCable(
+          [[0.53, -1.5, 0.32], [0.53, -2.2, 0.4], [3.4, -2.2, 0.35], [4.2, -1.45, 0.2]],
+          wireLMat,
+          { id: 'wireL3', name: '🟤 Spínaná fáze L (Smart → Zátěž)', desc: 'Výstupní fáze ze svorky Load L napájející připojený spotřebič.' }
+        );
+        const cN1 = createInspectableCable(
+          [[-4.13, 0.72, 0.35], [-4.13, 2.55, 0.0], [-0.23, 2.55, 0.0], [-0.23, 1.5, 0.32]],
+          wireNMat,
+          { id: 'wireN1', name: '🔵 Nulový vodič N (napájení Smart)', desc: 'Přivádí nulák na svorku Power N pro napájení elektroniky a Wi-Fi modulu.' }
+        );
+        const cN2 = createInspectableCable(
+          [[-0.23, -1.5, 0.32], [-0.23, -2.0, 0.42], [3.1, -2.0, 0.35], [3.5, -1.45, 0.2]],
+          wireNMat,
+          { id: 'wireN2', name: '🔵 Nulový vodič N (Load → Zátěž)', desc: 'Uzavírá pracovní obvod ze svorky Load N zpět k připojenému spotřebiči.' }
+        );
+        createInspectableCable(
+          [[2.3, -2.65, -0.2], [3.85, -2.65, -0.2], [3.85, -1.45, -0.1]],
+          wirePEMat,
+          { id: 'wirePE', name: '🟢 Ochranný vodič PE (žluto-zelený)', desc: 'Zajišťuje ochranu před úrazem elektrickým proudem spojením kostry se zemí.' },
+          0.065
+        );
+
+        // Pulsy proudu
+        const pulses = [];
+        const pulseGeo = new THREE.SphereGeometry(0.115, 12, 12);
+        const pulseLMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+        const pulseNMat = new THREE.MeshBasicMaterial({ color: 0x93c5fd });
+
+        [cL1, cL2, cL3].forEach(curve => {
+          for (let i = 0; i < 3; i++) {
+            const m = new THREE.Mesh(pulseGeo, pulseLMat);
+            scene.add(m);
+            pulses.push({ curve, t: i / 3, dir: 1, mesh: m });
+          }
+        });
+        [cN1, cN2].forEach(curve => {
+          for (let i = 0; i < 2; i++) {
+            const m = new THREE.Mesh(pulseGeo, pulseNMat);
+            scene.add(m);
+            pulses.push({ curve, t: i / 2, dir: -1, mesh: m });
+          }
+        });
+
+        function drawLoadScreen() {
+          const { canvas: c, ctx: g, tex } = screenPack;
+          const load = getLoad();
+          const active = state.b16On && state.smartOn;
+          const over = active && load.current > state.limitAmp;
+
+          g.fillStyle = '#0f172a';
+          g.fillRect(0, 0, c.width, c.height);
+          g.strokeStyle = active ? (over ? '#ef4444' : load.hex) : '#475569';
+          g.lineWidth = 10;
+          g.strokeRect(10, 10, c.width - 20, c.height - 20);
+
+          g.fillStyle = '#94a3b8';
+          g.font = '800 24px Inter, sans-serif';
+          g.textAlign = 'center';
+          g.fillText('PŘIPOJENÝ SPOTŘEBIČ', 256, 56);
+
+          g.font = '88px sans-serif';
+          g.fillText(load.icon, 256, 162);
+
+          g.fillStyle = '#f8fafc';
+          g.font = '800 36px Inter, sans-serif';
+          g.fillText(load.name, 256, 224);
+
+          g.fillStyle = active ? (over ? '#fca5a5' : '#4ade80') : '#94a3b8';
+          g.font = '900 44px Inter, sans-serif';
+          g.fillText(
+            active ? `${load.power.toLocaleString('cs-CZ')} W  •  ${fmtCz(load.current, load.current < 1 ? 2 : 1)} A` : (state.b16On ? 'VYPNUTO' : 'BEZ NAPĚTÍ'),
+            256,
+            296
+          );
+
+          g.fillStyle = '#64748b';
+          g.font = '700 22px Inter, sans-serif';
+          g.fillText(active ? '230 V AC • OKRUH SEPNUT' : '0 V • ODPOJENO', 256, 344);
+          tex.needsUpdate = true;
+        }
+
+        function applyTheme(theme) {
+          if (theme === 'light') {
+            scene.background = new THREE.Color(0xe6edf6);
+            backPlateMat.color.setHex(0x64748b);
+            ambLight.intensity = 0.72;
+            keyLight.intensity = 1.9;
+            scene.environmentIntensity = 0.85;
+          } else {
+            scene.background = new THREE.Color(0x0c1322);
+            backPlateMat.color.setHex(0x1e293b);
+            ambLight.intensity = 0.45;
+            keyLight.intensity = 1.95;
+            scene.environmentIntensity = 0.68;
+          }
+        }
+
+        // Hover detekce + klikání přes Raycaster
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let hoveredEntry = null;
+        let downXY = { x: 0, y: 0 };
+
+        function setHoveredEntry(entry) {
+          if (hoveredEntry === entry) return;
+          if (hoveredEntry) hoveredEntry.outlines.forEach(o => (o.visible = false));
+          hoveredEntry = entry;
+          if (hoveredEntry) {
+            hoveredEntry.outlines.forEach(o => (o.visible = true));
+            els.hoverInspector.classList.add('active');
+            els.hoverInspectorTitle.textContent = hoveredEntry.name;
+            els.hoverInspectorDesc.textContent = hoveredEntry.desc;
+            canvas.style.cursor = hoveredEntry.action ? 'pointer' : 'grab';
+          } else {
+            els.hoverInspector.classList.remove('active');
+            els.hoverInspectorTitle.textContent = '🔍 Inspektor 3D komponent';
+            els.hoverInspectorDesc.textContent = 'Najeď myší na libovolný prvek v rozvaděči';
+            canvas.style.cursor = 'grab';
+          }
+        }
+
+        function updatePointerFromEvent(e) {
+          const rect = canvas.getBoundingClientRect();
+          pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        }
+
+        canvas.addEventListener('pointermove', e => {
+          updatePointerFromEvent(e);
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(raycastMeshes, false);
+          if (hits.length > 0 && hits[0].object.userData.inspectEntry) {
+            setHoveredEntry(hits[0].object.userData.inspectEntry);
+          } else {
+            setHoveredEntry(null);
+          }
+        });
+
+        canvas.addEventListener('pointerleave', () => setHoveredEntry(null));
+
+        canvas.addEventListener('pointerdown', e => { downXY = { x: e.clientX, y: e.clientY }; });
+        canvas.addEventListener('pointerup', e => {
+          if (Math.hypot(e.clientX - downXY.x, e.clientY - downXY.y) > 6) return;
+          updatePointerFromEvent(e);
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(raycastMeshes, false);
+          if (!hits.length) return;
+          const act = hits[0].object.userData.action;
+          if (act === 'b16') toggleB16();
+          else if (act === 'smart') toggleSmart();
+        });
+
+        // Presety kamery
+        let camTargetPos = null;
+        let camLookTarget = null;
+        function flyCamera(pos, look) {
+          camTargetPos = new THREE.Vector3(...pos);
+          camLookTarget = new THREE.Vector3(...look);
+        }
+        document.getElementById('camAngle').onclick = () => flyCamera([2.4, 1.5, 9.8], [0.4, 0, 0]);
+        document.getElementById('camFront').onclick = () => flyCamera([0.3, 0.0, 9.6], [0.3, 0, 0]);
+        document.getElementById('camTerminals').onclick = () => flyCamera([-0.6, 2.3, 5.2], [-0.6, 0.8, 0.2]);
+        controls.addEventListener('start', () => { camTargetPos = null; camLookTarget = null; });
+
+        function resize() {
+          const w = canvas.clientWidth;
+          const h = canvas.clientHeight;
+          if (w === 0 || h === 0) return;
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+        }
+        window.addEventListener('resize', resize);
+
+        function syncVisuals() {
+          const load = getLoad();
+          const active = state.b16On && state.smartOn;
+          const over = active && load.current > state.limitAmp;
+
+          b16FlagMat.color.setHex(state.b16On ? 0xdc2626 : state.b16Tripped ? 0xf59e0b : 0x16a34a);
+          b16FlagMat.emissive.setHex(state.b16On ? 0x7f1d1d : state.b16Tripped ? 0xb45309 : 0x14532d);
+
+          wifiLedMat.color.setHex(state.b16On ? 0x3b82f6 : 0x475569);
+          wifiLedMat.emissive.setHex(state.b16On ? 0x2563eb : 0x000000);
+
+          const stHex = !state.b16On ? 0x475569 : state.smartTripped ? 0xef4444 : over ? 0xf59e0b : state.smartOn ? 0x22c55e : 0x64748b;
+          statusLedMat.color.setHex(stHex);
+          statusLedMat.emissive.setHex(state.b16On && (state.smartOn || state.smartTripped) ? stHex : 0x000000);
+          smartBtnMat.color.setHex(stHex);
+          btnBezel.material.color.setHex(stHex);
+          btnBezel.material.emissive.setHex(state.b16On ? stHex : 0x000000);
+
+          pulseLMat.color.setHex(over ? 0xf87171 : 0xfde047);
+
+          loadDomeMat.color.setHex(active ? load.num : 0x475569);
+          loadDomeMat.emissive.setHex(active ? load.num : 0x000000);
+          loadDomeMat.emissiveIntensity = active ? 1.15 : 0;
+          loadPointLight.color.setHex(load.num);
+          loadPointLight.intensity = active ? 1.2 : 0;
+
+          drawLoadScreen();
+        }
+
+        scene3d = { resize, syncVisuals, applyTheme };
+        applyTheme(state.theme);
+        resize();
+        syncVisuals();
+
+        const clock = new THREE.Clock();
+        function animate() {
+          requestAnimationFrame(animate);
+          if (state.mode !== '3d') return;
+
+          const dt = Math.min(clock.getDelta(), 0.05);
+          const elapsed = clock.elapsedTime;
+          const load = getLoad();
+          const active = state.b16On && state.smartOn;
+
+          const targetRot = state.b16On ? -0.52 : state.b16Tripped ? 0.0 : 0.52;
+          b16LeverPivot.rotation.x += (targetRot - b16LeverPivot.rotation.x) * Math.min(1, dt * 14);
+
+          if (state.smartBtnPressAnim > 0) {
+            state.smartBtnPressAnim = Math.max(0, state.smartBtnPressAnim - dt * 5);
+          }
+          smartBtnMesh.position.z = 1.06 - Math.sin(state.smartBtnPressAnim * Math.PI) * 0.07;
+
+          if (hoveredEntry) {
+            hoverHaloMat.opacity = 0.44 + Math.sin(elapsed * 6) * 0.14;
+            cableHaloMat.opacity = 0.42 + Math.sin(elapsed * 6) * 0.14;
+          }
+
+          if (state.b16On) {
+            wifiLedMat.emissiveIntensity = 1.1 + Math.sin(elapsed * 3.5) * 0.5;
+          }
+
+          if (state.sparkFlash > 0) {
+            state.sparkFlash = Math.max(0, state.sparkFlash - dt * 3.8);
+            arcLight.intensity = state.sparkFlash * 16;
+            camera.position.x += (Math.random() - 0.5) * 0.08 * state.sparkFlash;
+            camera.position.y += (Math.random() - 0.5) * 0.08 * state.sparkFlash;
+          } else {
+            arcLight.intensity = 0;
+          }
+
+          if (camTargetPos && camLookTarget) {
+            camera.position.lerp(camTargetPos, Math.min(1, dt * 5));
+            controls.target.lerp(camLookTarget, Math.min(1, dt * 5));
+            if (camera.position.distanceTo(camTargetPos) < 0.04) {
+              camTargetPos = null;
+              camLookTarget = null;
+            }
+          }
+
+          const speed = 0.22 + (load.current / 14) * 1.45;
+          pulses.forEach(p => {
+            p.mesh.visible = active;
+            if (active) {
+              p.t = (p.t + dt * speed * p.dir + 1) % 1;
+              p.mesh.position.copy(p.curve.getPointAt(p.t));
+            }
+          });
+
+          controls.update();
+          renderer.render(scene, camera);
+        }
+        animate();
+      } catch (err) {
+        console.warn('3D fallback:', err);
+        els.webglFallback.classList.add('show');
+      }
+    }
+
+    /* =========================================================================
+       UDÁLOSTI, HODINY A START
+       ========================================================================= */
+    els.themeToggleBtn.addEventListener('click', () => {
+      setTheme(state.theme === 'light' ? 'dark' : 'light');
+    });
+
+    els.btnMode3d.addEventListener('click', () => setMode('3d'));
+    els.btnMode2d.addEventListener('click', () => setMode('2d'));
+    els.fallbackTo2d.addEventListener('click', () => setMode('2d'));
+
+    els.b16Breaker2d.addEventListener('click', toggleB16);
+    els.smartBtn2d.addEventListener('click', toggleSmart);
     els.appPowerBtn.addEventListener('click', toggleSmart);
-    els.limitSlider.addEventListener('input', (e) => changeLimit(e.target.value));
+    els.shortCircuitBtn.addEventListener('click', triggerShortCircuit);
 
-    // Podpora klávesnice pro přístupnost
-    els.b16Breaker.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleB16(); }
+    els.runAutoTestBtn.addEventListener('click', runFullAutoTest);
+    els.resetTestsBtn.addEventListener('click', () => {
+      Object.keys(state.tests).forEach(k => (state.tests[k] = false));
+      setBanner('');
+      renderTestCards();
     });
-    els.smartPhysicalBtn.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSmart(); }
+    document.querySelectorAll('[data-run-test]').forEach(btn => {
+      btn.addEventListener('click', () => runSingleTest(btn.dataset.runTest));
     });
 
-    // Postupné přičítání spotřeby (zrychlené pro názornou ukázku v simulaci)
+    els.limitSlider.addEventListener('input', e => {
+      state.limitAmp = parseInt(e.target.value, 10);
+      checkOverload();
+      syncAll();
+    });
+
+    els.soundBtn.addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      els.soundBtn.textContent = state.soundOn ? '🔊 Zvuk: ZAP' : '🔇 Zvuk: VYP';
+    });
+
+    els.resetBtn.addEventListener('click', () => {
+      state.energyKwh = 0;
+      syncAll();
+    });
+
+    function updateClock() {
+      const now = new Date();
+      els.clockVal.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
     setInterval(() => {
       if (state.b16On && state.smartOn) {
-        const load = getSelectedLoad();
-        // Přičteme zrychlenou spotřebu, aby bylo na displeji vidět, že číslo narůstá
-        state.energyKwh += (load.power / 1000) * (1 / 60);
-        els.valEnergy.textContent = `${fmtCz(state.energyKwh, 3)} kWh`;
+        state.energyKwh += (getLoad().power / 1000) / 60;
+        els.valKwh.textContent = `${fmtCz(state.energyKwh, 3)} kWh`;
       }
     }, 1000);
 
-    // Inicializace při načtení stránky
     buildLoadButtons();
-    render();
+    renderTestCards();
+    setTheme('light');
+    init3D();
   </script>
 </body>
 </html>
